@@ -4,7 +4,7 @@
 
 CrossLabel compares the labels of one packaged food across countries and shows where ingredients and nutrition differ under the same brand name. Each difference comes with proof: the exact label line, the country's food rule, and its source.
 
-> **Status:** 🚧 Early development (internship project). The design is final and the code is being built in phases; see [Roadmap](#roadmap).
+> **Status:** Early development (internship project). The comparison of four Dairy Milk labels works. Labels are not yet checked against real packs, and country rules are not built yet. See [Roadmap](#roadmap).
 
 ---
 
@@ -74,43 +74,41 @@ The system is **data-driven**: labels, ingredient names and country rules live i
 
 | Layer | Technology | Why |
 |---|---|---|
-| Language | Python 3.10+ | One language for data, rules, app and tests |
+| Language | Python 3.11+ | One language for data, rules, app and tests |
 | Data storage | YAML + PyYAML | Human-readable, easy to review, clear git diffs |
-| Processing | Python, pandas | Parsing, normalisation and comparison tables |
-| Matching | rapidfuzz (suggestions only) | Flags near-matching ingredient names for human approval |
-| Web app | Streamlit | Interactive UI in pure Python |
+| Processing | Python | Parsing, normalisation and comparison tables |
+| Matching | difflib (suggestions only) | Suggests a near-matching name for a person to approve |
+| Backend API | FastAPI | Sends the comparison to the front-end as JSON |
+| Front-end | HTML, CSS, JavaScript | Our own design, with full control |
 | Testing | pytest | Unit tests and golden tests on every verified label |
 | Optional | Neo4j | "Why" trail from a finding to its rule and source |
 
 ## Project structure
 
-Planned layout:
+Current layout:
 
 ```
 cross-label-/
 ├── data/
-│   ├── labels/              # one YAML file per label (product + country + version)
-│   ├── ingredients.yaml     # ingredient dictionary: spellings → standard name + class
-│   ├── rules/               # one YAML file per country (with verified: true/false)
-│   └── sources.yaml         # URL, retrieval date and evidence type for every label
+│   ├── labels/              # one YAML file per country label, with its sources
+│   └── ingredients.yaml     # ingredient dictionary: spellings → standard name
 ├── src/
-│   ├── loader.py            # load and validate data files
+│   ├── loader.py            # load and check data files
 │   ├── parser.py            # split ingredient text
-│   ├── normalizer.py        # map ingredients to standard names
-│   ├── nutrition.py         # unit conversion and per-100 g comparison
-│   ├── rules.py             # apply country rules
-│   ├── findings.py          # build findings from fixed templates
-│   └── models.py            # data classes
-├── app/
-│   └── streamlit_app.py     # web app
-├── tests/                   # pytest unit and golden tests
+│   ├── normalizer.py        # match ingredients to standard names
+│   ├── compare.py           # ingredient and nutrition comparison
+│   └── api.py               # backend API for the front-end
+├── web/                     # front-end: index.html, style.css, app.js
+├── tests/                   # pytest tests
 ├── requirements.txt
 └── README.md
 ```
 
+Country rules (`data/rules/`, `src/rules.py`) are the next module.
+
 ## Getting started
 
-> These steps will work once Phase 0 (setup) is merged.
+Needs Python 3.11 or newer.
 
 ```bash
 # 1. Clone the repository
@@ -128,7 +126,8 @@ pip install -r requirements.txt
 pytest
 
 # 5. Start the app
-streamlit run app/streamlit_app.py
+uvicorn src.api:app --reload
+# then open http://localhost:8000 (API guide: http://localhost:8000/docs)
 ```
 
 ## Data sources
@@ -137,14 +136,14 @@ Labels are collected from public sources in this order of preference: **pack pho
 
 | Country | Label source | Local rule | Rule status |
 |---|---|---|---|
-| India | Blinkit, Swiggy Instamart | FSSAI Regulation 2.7.4; FSSAI Labelling & Display 5(2)(b) | Verified |
-| United Kingdom | cadbury.co.uk | Under research (EU Directive 2000/36/EC as reference) | Open |
-| UAE | Carrefour UAE | Under research | Open |
-| Malaysia | Open Food Facts | Not yet checked | Open |
+| India | bigbasket, Open Food Facts | FSSAI Regulation 2.7.4; FSSAI Labelling & Display 5(2)(b) | Verified |
+| United Kingdom | Sainsbury's, Asda | Under research (EU Directive 2000/36/EC as reference) | Open |
+| UAE | Spinneys, Lulu, Carrefour UAE, noon | Under research | Open |
+| Malaysia | Lotus's, Vodus | Not yet checked | Open |
 
 Until a country's rule is verified, its findings stay neutral ("ingredient substitution").
 
-**Licence credit:** Malaysian label data comes from [Open Food Facts](https://world.openfoodfacts.org), licensed under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/). Any data derived from it is shared under the same licence.
+**Licence credit:** The allergen data for India comes from [Open Food Facts](https://world.openfoodfacts.org), licensed under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/). Any data derived from it is shared under the same licence.
 
 ## Scope
 
@@ -156,11 +155,11 @@ Until a country's rule is verified, its findings stay neutral ("ingredient subst
 
 | Phase | Goal | Status |
 |---|---|---|
-| 0. Setup | Repository, environment, project structure | ⬜ To do |
-| 1. Data | Data schema, validator, first verified labels | ⬜ To do |
-| 2. Parse & normalise | Clean, standardised ingredient lists | ⬜ To do |
-| 3. Compare & rules | Four finding types with evidence | ⬜ To do |
-| 4. Integrate | End-to-end Streamlit app and paste a label | ⬜ To do |
+| 0. Setup | Repository, environment, project structure | ✅ Done |
+| 1. Data | Data schema, validator, first labels | 🟡 Data collected; packs not verified |
+| 2. Parse & normalise | Clean, standardised ingredient lists | ✅ Done for four labels |
+| 3. Compare & rules | Four finding types with evidence | 🟡 Comparison done; rules to do |
+| 4. Integrate | Backend API and our own front-end | 🟡 API works; front-end to do |
 | 5. Polish | Tests, documentation, demo | ⬜ To do |
 
 **After the MVP:** more milk chocolates → more labels and countries → new food types (biscuits, ice creams) → an API for nutrition and shopping apps.
@@ -169,9 +168,9 @@ Until a country's rule is verified, its findings stay neutral ("ingredient subst
 
 | Member | Role |
 |---|---|
-| [m.sudalai] | Backend and data engineering |
-| [Mathan kumar ] | Frontend and application development |
-| [anusha ] | Integration, testing and documentation |
+| [M. Sudalai](https://github.com/msudalaivasu-droid) | Backend and data engineering |
+| [Mathan Kumar](https://github.com/mathan2206) | Frontend and application development |
+| [Anusha](https://github.com/aanushaanusha021-code) | Integration, testing and documentation |
 
 Internship project (ANUDIP).
 
