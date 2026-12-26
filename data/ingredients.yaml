@@ -1,0 +1,32 @@
+# Ingredient dictionary. Each entry: one standard name and every spelling we accept.
+# A person adds a new spelling here; the code never guesses one.
+
+# Words before a bracket that only name a group: the items inside are the ingredients.
+groups:
+  emulsifier: [emulsifier, emulsifiers]
+  vegetable_fat:
+    - vegetable fat
+    - vegetable fats
+    - vegetable oils
+    - non-hydrogenated vegetable fat
+    - non-hydrogenated vegetable oils
+
+ingredients:
+  sugar: {name: Sugar, type: Sweetener, spellings: [sugar]}
+  liquid_milk: {name: Liquid milk, type: Dairy, spellings: [milk]}
+  milk_solids: {name: Milk solids, type: Dairy, spellings: [milk solids]}
+  whole_milk_powder: {name: Whole milk powder, type: Dairy, spellings: [full cream milk powder, whole milk powder]}
+  cocoa_butter: {name: Cocoa butter, type: Cocoa, spellings: [cocoa butter]}
+  cocoa_mass: {name: Cocoa mass, type: Cocoa, spellings: [cocoa mass]}
+  cocoa_solids: {name: Cocoa solids, type: Cocoa, spellings: [cocoa solids]}
+  palm_fat: {name: Palm fat, type: Vegetable fat, spellings: [palm, palm oil, palm fat]}
+  shea_fat: {name: Shea fat, type: Vegetable fat, spellings: [shea, shea oil, shea fat]}
+  illipe_fat: {name: Illipe fat, type: Vegetable fat, spellings: [illipe, illipe fat]}
+  fractionated_fat: {name: Fractionated fat (source not named), type: Vegetable fat, spellings: [fractionated fat]}
+  soya_lecithin: {name: Soya lecithin, type: Emulsifier, code: "322", spellings: [soya lecithin, soy lecithin]}
+  ammonium_phosphatides: {name: Ammonium phosphatides, type: Emulsifier, code: "442", spellings: [ammonium phosphatide, ammonium phosphatides]}
+  pgpr: {name: Polyglycerol polyricinoleate (PGPR), type: Emulsifier, code: "476", spellings: [pgpr, polyglycerol polyricinoleate]}
+  flavouring:
+    name: Flavouring
+    type: Flavouring
+    spellings: [flavour, flavours, flavouring, flavourings, natural and artificial flavours]

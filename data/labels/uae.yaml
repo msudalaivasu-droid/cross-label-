@@ -1,0 +1,31 @@
+id: cdm-plain-uae
+product: Cadbury Dairy Milk (plain)
+country: UAE
+pack: 90 g bar (nutrition from 230 g and 85 g listings)
+verified: false
+retrieved: "2026-12-26"
+ingredients_text: >-
+  Sugar, full cream milk powder, cocoa mass, cocoa butter, non-hydrogenated
+  vegetable oils (palm oil, shea oil) (5% max), emulsifiers (E442 & E476, from
+  vegetable source), natural and artificial flavours (butter, vanilla)
+fat_statement: Contains vegetable fats in addition to cocoa butter
+contains: [milk]
+may_contain: [nuts, wheat]
+nutrition_per_100g:
+  energy_kcal: 518
+  fat_g: 27
+  saturated_fat_g: 15
+  carbohydrate_g: 61
+  sugars_g: 46
+  fibre_g: 0.4
+  protein_g: 7.7
+  sodium_mg: 142
+doubtful:
+  sugars_g: The same listing has kJ and salt figures that do not agree with its own kcal and sodium.
+notes:
+  - Values come from three pack sizes.
+sources:
+  - {name: Spinneys, url: "https://www.spinneys.com/en-ae/catalogue/cadburys-dairy-milk-90g_5773/", used_for: "ingredients, allergens"}
+  - {name: Lulu, url: "https://www.luluhypermarket.com/en-ae/cadbury-dairy-milk-plain-milk-chocolate-bar-90-g/p/1033997_EA", used_for: fat statement}
+  - {name: Carrefour UAE, url: "https://www.carrefouruae.com/mafuae/en/root-maf-category/food-navigation-category/food-cupboard/chocolate-confectionery/chocolates/tablet-chocolates/cadbury-dairy-milk-230gr/p/648051", used_for: nutrition}
+  - {name: noon, url: "https://supermall.noon.com/uae-en/dairy-milk-plain-chocolate-85grams/N13486258A/p/", used_for: saturated fat}

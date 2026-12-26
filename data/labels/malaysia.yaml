@@ -1,0 +1,25 @@
+id: cdm-plain-malaysia
+product: Cadbury Dairy Milk (plain)
+country: Malaysia
+pack: 135 g bar
+verified: false
+retrieved: "2026-12-26"
+ingredients_text: >-
+  Milk Solids, Sugar, Cocoa Mass, Cocoa Butter, Non-Hydrogenated Vegetable Fat
+  (Palm, Shea, Illipe), Emulsifiers (Soya Lecithin (INS322), INS476), Flavours
+fat_statement: Contains vegetable fat in addition to cocoa butter
+contains: [milk, soya]
+may_contain: null   # not shown on the listing
+nutrition_per_100g:
+  energy_kcal: 528
+  fat_g: 29.1
+  carbohydrate_g: 61.4
+  sugars_g: 58.3
+  protein_g: 6.5
+  sodium_mg: 89
+doubtful:
+  energy_kcal: The listing prints this value as kJ. The nutrients add up to about 533 kcal.
+notes: []
+sources:
+  - {name: Lotus's, url: "https://www.lotuss.com.my/p/cadbury-milk-135g-71667091", used_for: "ingredients, fat statement"}
+  - {name: Vodus, url: "https://www.vodus.my/product/17845", used_for: "nutrition, allergens"}

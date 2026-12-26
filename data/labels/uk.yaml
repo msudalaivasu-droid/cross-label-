@@ -1,0 +1,27 @@
+id: cdm-plain-uk
+product: Cadbury Dairy Milk (plain)
+country: United Kingdom
+pack: 180 g bar
+verified: false
+retrieved: "2026-12-26"
+ingredients_text: >-
+  Milk, sugar, cocoa butter, cocoa mass, vegetable fats (palm, shea),
+  emulsifiers (E442, E476), flavourings
+fat_statement: Contains vegetable fats in addition to cocoa butter
+contains: [milk]
+may_contain: [nuts, wheat]
+nutrition_per_100g:
+  energy_kcal: 534
+  fat_g: 30
+  saturated_fat_g: 18
+  carbohydrate_g: 57
+  sugars_g: 56
+  fibre_g: 2.1
+  protein_g: 7.4
+  salt_g: 0.24
+doubtful: {}
+notes:
+  - Liquid milk is mostly water, so its first position cannot be compared directly with milk powder or milk solids.
+sources:
+  - {name: Sainsbury's, url: "https://sainsburys.co.uk/gol-ui/product/cadbury-dairy-milk-180g-classic-chocolate-bar", used_for: "ingredients, allergens, nutrition"}
+  - {name: Asda, url: "https://www.asda.com/groceries/product/sharing-chocolate-bars/cadbury-dairy-milk-chocolate-bar-180-g/7272395", used_for: salt}

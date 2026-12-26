@@ -1,0 +1,29 @@
+id: cdm-plain-india
+product: Cadbury Dairy Milk (plain)
+country: India
+pack: 46 g bar
+verified: false   # change to true only after checking a photo of a real pack
+retrieved: "2026-12-26"
+ingredients_text: >-
+  Sugar, Milk Solids (23%), Cocoa Butter, Cocoa Solids, Fractionated Fat,
+  Emulsifiers (442, 476), Flavours (Natural, Nature Identical and Artificial
+  (Vanilla) Flavouring Substances)
+fat_statement: Contains Cocoa Butter Equivalent in addition to Cocoa Butter
+contains: [milk]
+may_contain: [tree nuts, wheat]
+nutrition_per_100g:
+  energy_kcal: 531
+  fat_g: 29
+  saturated_fat_g: 19.6
+  trans_fat_g: 0.1
+  carbohydrate_g: 60.4
+  sugars_g: 57
+  added_sugars_g: 47.4
+  protein_g: 7.9
+  sodium_mg: 129
+doubtful: {}
+notes:
+  - Allergens come from an older 130 g pack record.
+sources:
+  - {name: bigbasket, url: "https://www.bigbasket.com/pd/40075989/cadbury-dairy-milk-chocolate-50-g/", used_for: "ingredients, fat statement, nutrition"}
+  - {name: Open Food Facts (130 g), url: "https://world.openfoodfacts.org/product/8901233029856/cadbury-dairy-milk-chocolate-bar", used_for: allergens}

@@ -1,0 +1,5 @@
+fastapi==0.168.5
+uvicorn==0.54.0
+PyYAML==6.0.3
+pytest==9.1.1
+httpx==0.29.0
