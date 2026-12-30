@@ -80,7 +80,64 @@ function showIngredients(data) {
   });
   document.getElementById("table-body").replaceChildren(...rows);
   document.getElementById("disclaimer").textContent = data.disclaimer;
-  result.hidden = false;
+}
+
+// Part 5: one card for each difference, with its proof inside.
+const TYPE_NAMES = {
+  permitted_variation: "Permitted variation",
+  ingredient_substitution: "Ingredient difference",
+  wording_difference: "Different wording",
+  check_pack: "Check the pack",
+  regulatory_non_compliance: "Rule not met",
+};
+
+function makeLink(text, address) {
+  const link = make("a", text);
+  link.href = address;
+  link.target = "_blank";
+  link.rel = "noopener";
+  return link;
+}
+
+// The proof for one country: label text, source, date, and the rule if there is one.
+function makeProof(proof, rule, label) {
+  const box = make("div");
+  box.append(make("h4", proof.country));
+  box.append(make("p", "Label says: “" + proof.label_text.join(", ") + "”"));
+  const source = make("p", "Source: ");
+  proof.sources.forEach((item, index) => source.append(index ? ", " : "", makeLink(item.name, item.url)));
+  source.append(" (seen on " + label.retrieved + ")");
+  box.append(source);
+  if (rule) {
+    box.append(make("p", "Rule check: " + rule.summary));
+    const law = make("p", rule.rule_verified ? "Rule: " : "Rule, not verified yet: ");
+    law.append(makeLink(rule.rule, rule.url));
+    box.append(law);
+  }
+  return box;
+}
+
+function makeCard(finding, labels) {
+  const card = make("article", undefined, "card");
+  card.append(make("span", TYPE_NAMES[finding.type] || finding.type, "badge " + finding.type));
+  card.append(make("h3", finding.sentence));
+  if (finding.note) card.append(make("p", finding.note, "note"));
+  const details = make("details");
+  const proofs = make("div", undefined, "proof");
+  for (const proof of finding.evidence) {
+    const rule = finding.rules.find((item) => item.country === proof.country);
+    proofs.append(makeProof(proof, rule, labels[proof.country]));
+  }
+  details.append(make("summary", "See the proof"), proofs);
+  card.append(details);
+  return card;
+}
+
+function showDifferences(data) {
+  // Nutrition gets its own part of the page later.
+  const findings = data.findings.filter((finding) => finding.type !== "nutritional_difference");
+  document.getElementById("review").textContent = findings.length + " found in the ingredients. " + data.review;
+  document.getElementById("cards").replaceChildren(...findings.map((finding) => makeCard(finding, data.labels)));
 }
 
 form.addEventListener("change", () => {
@@ -94,7 +151,10 @@ form.addEventListener("submit", async (event) => {
   button.disabled = true;
   say("Comparing…");
   try {
-    showIngredients(await ask("/api/compare?" + question));
+    const data = await ask("/api/compare?" + question);
+    showDifferences(data);
+    showIngredients(data);
+    result.hidden = false;
     updateButton();
     result.scrollIntoView({ behavior: "smooth" });
   } catch (error) {
