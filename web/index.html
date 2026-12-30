@@ -12,6 +12,10 @@
   <header>
     <h1>CrossLabel</h1>
     <p>Same product, different country. See what the labels say.</p>
+    <nav>
+      <a href="index.html" aria-current="page">Compare countries</a>
+      <a href="check.html">Check a label</a>
+    </nav>
   </header>
 
   <main>
@@ -43,10 +47,27 @@
         </table>
       </div>
       <p class="small">“Not listed” can also mean that the label uses a different word, such as milk solids and milk powder.</p>
+
+      <!-- Part 6: nutrition table -->
+      <h2 class="next-part">Nutrition per 100 g</h2>
+      <p>Shaded rows differ by about 10% or more.</p>
+      <div class="table-scroll">
+        <table>
+          <thead id="nutrition-head"></thead>
+          <tbody id="nutrition-body"></tbody>
+        </table>
+      </div>
+      <div id="nutrition-notes"></div>
+      <details>
+        <summary>See where the values come from</summary>
+        <div class="proof" id="nutrition-proof"></div>
+      </details>
+
       <p class="small" id="disclaimer"></p>
     </section>
   </main>
 
+  <script src="common.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

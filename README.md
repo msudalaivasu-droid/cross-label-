@@ -4,7 +4,7 @@
 
 CrossLabel compares the labels of one packaged food across countries and shows where ingredients and nutrition differ under the same brand name. Each difference comes with proof: the exact label line, the country's food rule, and its source.
 
-> **Status:** Early development (internship project). The comparison of four Dairy Milk labels works. The backend is ready. Labels are not yet checked against real packs, and the UAE and Malaysia rules are not verified yet. See [Roadmap](#roadmap).
+> **Status:** Early development (internship project). The comparison of four Dairy Milk labels works. The backend and both web pages work. Labels are not yet checked against real packs, and the UAE and Malaysia rules are not verified yet. See [Roadmap](#roadmap).
 
 ---
 
@@ -47,7 +47,7 @@ Pick a product and the countries to compare. CrossLabel reads each label, compar
 | **Different wording** | The labels use different words for the same kind of ingredient, such as milk solids and milk powder. |
 | **Check the pack** | A shop listing shows a possible problem that needs a look at a real pack. |
 
-Planned features:
+Features:
 
 - Product and country selection
 - Side-by-side ingredient and nutrition comparison
@@ -103,7 +103,11 @@ cross-label-/
 │   ├── rules.py             # check the vegetable fat rule of a country
 │   ├── findings.py          # findings with proof, from fixed sentences
 │   └── api.py               # backend API for the front-end
-├── web/                     # front-end: index.html, style.css, app.js
+├── web/                     # front-end
+│   ├── index.html, app.js   # compare countries
+│   ├── check.html, check.js # check a pasted label
+│   ├── common.js            # helpers for both pages
+│   └── style.css            # the design
 ├── tests/                   # pytest tests
 ├── requirements.txt
 └── README.md
@@ -175,7 +179,7 @@ Until a country's rule is verified, its findings stay neutral ("ingredient subst
 | 1. Data | Data schema, validator, first labels | 🟡 Data collected; packs not verified |
 | 2. Parse & normalise | Clean, standardised ingredient lists | ✅ Done for four labels |
 | 3. Compare & rules | Findings with evidence | 🟡 Built; UAE and Malaysia rules open |
-| 4. Integrate | Backend API and our own front-end | 🟡 API works; front-end to do |
+| 4. Integrate | Backend API and our own front-end | ✅ Done |
 | 5. Polish | Tests, documentation, demo | ⬜ To do |
 
 **After the MVP:** more milk chocolates → more labels and countries → new food types (biscuits, ice creams) → an API for nutrition and shopping apps.

@@ -37,6 +37,7 @@ def test_bad_label_is_refused(text, status):
 def test_front_end_is_served():
     page = client.get("/")
     assert page.status_code == 200 and "CrossLabel" in page.text
+    assert client.get("/check.html").status_code == 200
 
 
 def test_every_finding_has_proof_and_a_source():

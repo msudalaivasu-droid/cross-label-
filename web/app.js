@@ -1,34 +1,8 @@
-// The page only shows things. All comparing is done by the Python backend.
+// The compare page. It only shows things: all comparing is done by the Python backend.
 
 const form = document.getElementById("compare-form");
 const button = document.getElementById("compare-button");
-const message = document.getElementById("message");
 const result = document.getElementById("result");
-
-// Make one HTML element with text in it.
-function make(tag, text, className) {
-  const element = document.createElement(tag);
-  if (text !== undefined) element.textContent = text;   // textContent never runs code hidden in the data
-  if (className) element.className = className;
-  return element;
-}
-
-function say(text, isError = false) {
-  message.textContent = text;
-  message.classList.toggle("error", isError);
-}
-
-// Ask the backend a question and return its answer.
-async function ask(address) {
-  let response;
-  try {
-    response = await fetch(address);
-  } catch {
-    throw new Error("The server is not answering. Is uvicorn running?");
-  }
-  if (!response.ok) throw new Error("The server could not answer (error " + response.status + ").");
-  return response.json();
-}
 
 function chosenCountries() {
   return [...form.querySelectorAll("input:checked")].map((box) => box.value);
@@ -58,13 +32,7 @@ function updateButton() {
 
 // Part 4: one row for each ingredient, one column for each country.
 function showIngredients(data) {
-  const headRow = make("tr");
-  for (const title of ["Ingredient", "Type", ...data.countries]) {
-    const cell = make("th", title);
-    cell.scope = "col";
-    headRow.append(cell);
-  }
-  document.getElementById("table-head").replaceChildren(headRow);
+  document.getElementById("table-head").replaceChildren(makeHeadRow(["Ingredient", "Type", ...data.countries]));
 
   const rows = data.ingredients.map((item) => {
     const row = make("tr");
@@ -90,14 +58,6 @@ const TYPE_NAMES = {
   check_pack: "Check the pack",
   regulatory_non_compliance: "Rule not met",
 };
-
-function makeLink(text, address) {
-  const link = make("a", text);
-  link.href = address;
-  link.target = "_blank";
-  link.rel = "noopener";
-  return link;
-}
 
 // The proof for one country: label text, source, date, and the rule if there is one.
 function makeProof(proof, rule, label) {
@@ -134,10 +94,58 @@ function makeCard(finding, labels) {
 }
 
 function showDifferences(data) {
-  // Nutrition gets its own part of the page later.
+  // Nutrition has its own table: see Part 6.
   const findings = data.findings.filter((finding) => finding.type !== "nutritional_difference");
   document.getElementById("review").textContent = findings.length + " found in the ingredients. " + data.review;
   document.getElementById("cards").replaceChildren(...findings.map((finding) => makeCard(finding, data.labels)));
+}
+
+// Part 6: one row for each nutrient. The backend decides which gaps are large and which values are doubtful.
+function showNutrition(data) {
+  const largeGaps = data.findings.filter((f) => f.type === "nutritional_difference").map((f) => f.topic);
+  const isDoubtful = (country, nutrient) =>
+    data.doubtful.some((item) => item.country === country && item.nutrient === nutrient);
+
+  document.getElementById("nutrition-head").replaceChildren(makeHeadRow(["Nutrient", ...data.countries]));
+  const rows = [];
+  for (const item of data.nutrition) {
+    if (data.countries.every((country) => item[country] === null)) continue;   // no label prints it
+    const row = make("tr");
+    const name = make("th", item.Nutrient);
+    name.scope = "row";
+    row.append(name);
+    for (const country of data.countries) {
+      if (item[country] === null) row.append(make("td", "Not found", "missing"));
+      else if (isDoubtful(country, item.Nutrient)) row.append(make("td", item[country] + " (doubtful)", "doubtful"));
+      else row.append(make("td", item[country]));
+    }
+    if (largeGaps.includes(item.Nutrient)) row.className = "differs";
+    rows.push(row);
+  }
+  document.getElementById("nutrition-body").replaceChildren(...rows);
+
+  const notes = data.doubtful.map((item) => item.country + ", " + item.nutrient + ": doubtful. " + item.reason);
+  const fromSodium = data.countries.filter((country) => {
+    const printed = data.labels[country].nutrition_per_100g;
+    return printed.salt_g === undefined && printed.sodium_mg !== undefined;
+  });
+  if (fromSodium.length) notes.push("Salt for " + fromSodium.join(", ") + " is worked out from sodium (sodium × 2.5).");
+  document.getElementById("nutrition-notes").replaceChildren(...notes.map((text) => make("p", text, "small")));
+
+  const proofs = data.countries.map((country) => {
+    const label = data.labels[country];
+    const box = make("div");
+    box.append(make("h4", country));
+    for (const source of label.sources) {
+      if (!/nutrition|saturated fat|salt/.test(source.used_for)) continue;   // this source gave other facts
+      const line = make("p");
+      line.append(makeLink(source.name, source.url), " (for " + source.used_for + ")");
+      box.append(line);
+    }
+    box.append(make("p", "Seen on " + label.retrieved));
+    return box;
+  });
+  document.getElementById("nutrition-proof").replaceChildren(...proofs);
 }
 
 form.addEventListener("change", () => {
@@ -154,6 +162,7 @@ form.addEventListener("submit", async (event) => {
     const data = await ask("/api/compare?" + question);
     showDifferences(data);
     showIngredients(data);
+    showNutrition(data);
     result.hidden = false;
     updateButton();
     result.scrollIntoView({ behavior: "smooth" });

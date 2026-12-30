@@ -13,6 +13,7 @@ UNNAMED = {"fractionated_fat", "unnamed_fat"}   # the label does not say which p
 LIMIT = "The rule permits vegetable fat up to {limit}%. "
 TEXT = {
     "none": "The label lists no vegetable fat, so this rule is not needed.",
+    "none_known": "We found no vegetable fat, but our dictionary does not know: {names}. A person needs to check these.",
     "open": "The rule for {country} is not verified yet. {reason}",
     "amount_missing": LIMIT + "The label text does not print the amount.",
     "amount_ok": LIMIT + "The label prints {amount}%.",
@@ -48,6 +49,10 @@ def check_vegetable_fat(items: list[Ingredient], fat_statement: str | None, rule
     result = {"country": rule["country"], "rule": rule["citation"], "url": rule["url"],
               "rule_verified": rule["verified"], "checked_on": rule["checked_on"], "notes": rule.get("notes", []),
               "label_text": [f.text for f in fats]}
+    not_known = [i.text for i in items if i.key is None]
+    if not fats and not_known:   # one of these could be a vegetable fat, such as coconut oil
+        summary = TEXT["none_known"].format(names=", ".join(not_known))
+        return {**result, "status": CANNOT_CHECK, "summary": summary, "checks": []}
     if not fats:
         return {**result, "status": NOT_NEEDED, "summary": TEXT["none"], "checks": []}
     if not rule["verified"]:

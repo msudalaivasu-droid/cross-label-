@@ -68,6 +68,11 @@ def test_an_unknown_vegetable_fat_is_not_skipped():
     assert result["status"] == "check_pack" and "coconut" in result["summary"]
 
 
+def test_an_unknown_ingredient_is_never_read_as_no_fat():
+    result = check("Sugar, coconut oil")
+    assert result["status"] == "cannot_check" and "coconut oil" in result["summary"]
+
+
 def test_permitted_only_where_both_rules_are_verified():
     both = compare("India", "United Kingdom")["Vegetable fat"]
     assert both["type"] == "permitted_variation" and "permitted in this market" in both["note"] and "2.7.4" in both["note"]

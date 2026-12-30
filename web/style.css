@@ -13,9 +13,29 @@ header, main { max-width: 960px; margin: 0 auto; padding: 0 20px; }
 h1, h2, p { margin: 0; }
 
 /* Part 1: header */
-header { padding-top: 36px; padding-bottom: 24px; }
+header { padding-top: 36px; }
 h1 { font-size: 40px; line-height: 1.1; color: var(--accent); }
 header p { margin-top: 8px; font-size: 19px; color: var(--soft-text); }
+
+nav { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 20px; }
+nav a { padding: 6px 0; text-decoration: none; font-weight: 600; color: var(--soft-text); }
+nav a:hover { color: var(--accent); }
+nav a[aria-current] { color: var(--accent); border-bottom: 3px solid var(--accent); }
+
+/* Check page: form */
+.field { display: block; margin: 18px 0 6px; font-weight: 600; }
+select, textarea, input[type="text"] { width: 100%; padding: 11px 12px; border: 1px solid #a89a91; border-radius: 8px; background: #fff; color: var(--text); font: inherit; }
+select { max-width: 320px; }
+textarea { resize: vertical; }
+.buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+button.plain { background: #fff; color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+button.plain:hover { background: var(--shade); }
+
+/* Check page: result */
+.badge.met { background: #dff0e2; color: #1c5a2b; }
+.checks { margin: 14px 0; padding: 0; list-style: none; }
+.checks li { padding: 10px 0; border-top: 1px solid var(--line); }
+.checks strong { display: block; }
 
 /* Parts 2 and 3: country selector and button */
 form { padding: 24px 0; border-top: 1px solid var(--line); }
@@ -55,6 +75,8 @@ a { color: var(--accent); }
 
 /* Part 4: ingredient table */
 #result { padding: 24px 0 48px; border-top: 1px solid var(--line); }
+.next-part { margin-top: 44px; }
+.doubtful { font-weight: 600; color: #8a4b00; }
 #result h2 + p { margin: 6px 0 16px; }
 .table-scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
