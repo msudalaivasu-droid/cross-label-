@@ -1,2 +1,54 @@
-/* Your design goes here. */
-body { font-family: Arial, sans-serif; max-width: 960px; margin: 40px auto; padding: 0 16px; }
+/* Colours: change them here and the whole page follows. */
+:root {
+  --text: #2a1c15;
+  --soft-text: #6a5a51;
+  --line: #e2d9d3;
+  --shade: #fbf1e4;
+  --accent: #7a3e1d;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--text); font: 17px/1.5 "Segoe UI", Arial, sans-serif; }
+header, main { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+h1, h2, p { margin: 0; }
+
+/* Part 1: header */
+header { padding-top: 36px; padding-bottom: 24px; }
+h1 { font-size: 40px; line-height: 1.1; color: var(--accent); }
+header p { margin-top: 8px; font-size: 19px; color: var(--soft-text); }
+
+/* Parts 2 and 3: country selector and button */
+form { padding: 24px 0; border-top: 1px solid var(--line); }
+h2 { font-size: 24px; }
+fieldset { margin: 16px 0; padding: 0; border: 0; }
+legend { padding: 0; margin-bottom: 10px; }
+#countries { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.country { display: flex; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.country:hover { border-color: var(--accent); }
+.country:has(input:checked) { border-color: var(--accent); background: var(--shade); }
+.country input { width: 20px; height: 20px; margin: 3px 0 0; flex: none; accent-color: var(--accent); }
+.country strong, .country span { display: block; }
+.country span { font-size: 14px; color: var(--soft-text); }
+button { padding: 12px 24px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover { background: #5d2e14; }
+button:disabled { background: #e9e2dd; color: #75665d; cursor: not-allowed; }
+:focus-visible { outline: 3px solid #d98b4b; outline-offset: 2px; }
+#message { min-height: 26px; margin-top: 10px; color: var(--soft-text); }
+#message.error { color: #a3200d; }
+
+/* Part 4: ingredient table */
+#result { padding: 24px 0 48px; border-top: 1px solid var(--line); }
+#result h2 + p { margin: 6px 0 16px; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+thead th { border-bottom: 2px solid var(--text); }
+tbody th { font-weight: 600; }
+tr.differs { background: var(--shade); }
+.missing { color: var(--soft-text); }
+.small { margin-top: 14px; font-size: 14px; color: var(--soft-text); }
+
+@media (max-width: 480px) {
+  #countries { grid-template-columns: 1fr; }
+  th, td { padding: 9px 8px; font-size: 15px; }
+}

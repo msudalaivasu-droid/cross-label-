@@ -4,12 +4,43 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CrossLabel</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>CrossLabel</h1>
-  <p id="message">Loading countries…</p>
-  <ul id="countries"></ul>
+  <!-- Part 1: header -->
+  <header>
+    <h1>CrossLabel</h1>
+    <p>Same product, different country. See what the labels say.</p>
+  </header>
+
+  <main>
+    <!-- Part 2: country selector, and Part 3: Compare button -->
+    <form id="compare-form">
+      <h2>Cadbury Dairy Milk (plain)</h2>
+      <fieldset>
+        <legend>Choose two or more countries</legend>
+        <div id="countries"></div>
+      </fieldset>
+      <button id="compare-button" type="submit" disabled>Compare labels</button>
+      <p id="message" role="status">Loading countries…</p>
+    </form>
+
+    <!-- Part 4: ingredient table, hidden until there is a result -->
+    <section id="result" hidden>
+      <h2>Ingredients</h2>
+      <p>The number is the ingredient's place on the label. Shaded rows are not on every label.</p>
+      <div class="table-scroll">
+        <table>
+          <thead id="table-head"></thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+      <p class="small">“Not listed” can also mean that the label uses a different word, such as milk solids and milk powder.</p>
+      <p class="small" id="disclaimer"></p>
+    </section>
+  </main>
+
   <script src="app.js"></script>
 </body>
 </html>
