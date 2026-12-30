@@ -19,6 +19,7 @@ class Ingredient:
     text: str
     declared: str | None
     suggestion: str | None = None   # for a person to approve, never used by itself
+    family: str | None = None       # ingredients that labels may describe in different words
 
 
 class Normalizer:
@@ -48,8 +49,12 @@ class Normalizer:
         key = self._find(item.text)
         if key:
             entry = self.entries[key]
-            return Ingredient(key, entry["name"], entry["type"], item.position, item.text, item.declared)
+            return Ingredient(key, entry["name"], entry["type"], item.position, item.text, item.declared,
+                              family=entry.get("family"))
         name = take_brackets(item.text)[0].lower()
         close = get_close_matches(name, self.by_spelling, n=1, cutoff=0.8)
         suggestion = self.entries[self.by_spelling[close[0]]]["name"] if close else None
-        return Ingredient(None, item.text, "Unknown", item.position, item.text, item.declared, suggestion)
+        # The dictionary does not know it, but the label itself may say that it is a vegetable fat.
+        is_fat = item.group == "vegetable_fat"
+        return Ingredient(None, item.text, "Vegetable fat" if is_fat else "Unknown", item.position, item.text,
+                          item.declared, suggestion, "vegetable_fat" if is_fat else None)

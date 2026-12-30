@@ -4,7 +4,7 @@
 
 CrossLabel compares the labels of one packaged food across countries and shows where ingredients and nutrition differ under the same brand name. Each difference comes with proof: the exact label line, the country's food rule, and its source.
 
-> **Status:** Early development (internship project). The comparison of four Dairy Milk labels works. Labels are not yet checked against real packs, and country rules are not built yet. See [Roadmap](#roadmap).
+> **Status:** Early development (internship project). The comparison of four Dairy Milk labels works. The backend is ready. Labels are not yet checked against real packs, and the UAE and Malaysia rules are not verified yet. See [Roadmap](#roadmap).
 
 ---
 
@@ -36,14 +36,16 @@ A brand can sell a product under the same name with different ingredients and nu
 
 ## What CrossLabel does
 
-Pick a product and the countries to compare. CrossLabel reads each label, compares the ingredients and nutrition, and reports four types of finding:
+Pick a product and the countries to compare. CrossLabel reads each label, compares the ingredients and nutrition, and reports these types of finding:
 
 | Finding | Meaning |
 |---|---|
 | **Nutrition difference** | Values differ on the nutrition panel (compared per 100 g). |
 | **Ingredient substitution** | One country uses a different ingredient. |
 | **Permitted variation** | A difference the local rule allows, shown with its citation. Used only when that country's rule is verified. |
-| **Rule not met** | A label does not meet a verified local rule. |
+| **Rule not met** | A label does not meet a verified local rule. Given only when the label was checked on a real pack. |
+| **Different wording** | The labels use different words for the same kind of ingredient, such as milk solids and milk powder. |
+| **Check the pack** | A shop listing shows a possible problem that needs a look at a real pack. |
 
 Planned features:
 
@@ -91,12 +93,15 @@ Current layout:
 cross-label-/
 ├── data/
 │   ├── labels/              # one YAML file per country label, with its sources
+│   ├── rules/               # one YAML file per country rule, verified or not
 │   └── ingredients.yaml     # ingredient dictionary: spellings → standard name
 ├── src/
 │   ├── loader.py            # load and check data files
 │   ├── parser.py            # split ingredient text
 │   ├── normalizer.py        # match ingredients to standard names
-│   ├── compare.py           # ingredient and nutrition comparison
+│   ├── compare.py           # ingredient and nutrition tables
+│   ├── rules.py             # check the vegetable fat rule of a country
+│   ├── findings.py          # findings with proof, from fixed sentences
 │   └── api.py               # backend API for the front-end
 ├── web/                     # front-end: index.html, style.css, app.js
 ├── tests/                   # pytest tests
@@ -104,7 +109,16 @@ cross-label-/
 └── README.md
 ```
 
-Country rules (`data/rules/`, `src/rules.py`) are the next module.
+## API
+
+| Address | What it gives |
+|---|---|
+| `GET /api/countries` | Countries, pack, and whether the label and the rule are verified |
+| `GET /api/compare?countries=India&countries=UAE` | Ingredient table, findings with proof, rule checks, nutrition |
+| `POST /api/read-label` | The ingredients of a pasted label |
+| `POST /api/check-label` | A pasted label checked against one country's rule |
+
+Try them at `http://localhost:8000/docs`.
 
 ## Getting started
 
@@ -134,12 +148,14 @@ uvicorn src.api:app --reload
 
 Labels are collected from public sources in this order of preference: **pack photo → manufacturer website → retailer listing → crowd-sourced record**. Every label is stored with its source URL and retrieval date.
 
-| Country | Label source | Local rule | Rule status |
+| Country | Label source | Local rule (vegetable fat) | Rule status |
 |---|---|---|---|
-| India | bigbasket, Open Food Facts | FSSAI Regulation 2.7.4; FSSAI Labelling & Display 5(2)(b) | Verified |
-| United Kingdom | Sainsbury's, Asda | Under research (EU Directive 2000/36/EC as reference) | Open |
-| UAE | Spinneys, Lulu, Carrefour UAE, noon | Under research | Open |
-| Malaysia | Lotus's, Vodus | Not yet checked | Open |
+| India | bigbasket, Open Food Facts | FSSAI Regulation 2.7.4 | Verified |
+| United Kingdom | Sainsbury's, Asda | Cocoa and Chocolate Products (England) Regulations 2003 | Verified |
+| UAE | Spinneys, Lulu, Carrefour UAE, noon | UAE.S GSO 567:2021 | Open: paid document, not read yet |
+| Malaysia | Lotus's, Vodus | Food Regulations 1985, regulations 279 and 281 | Open: use for milk chocolate not confirmed |
+
+"Verified" means that we read the rule on an official site. A food technologist has not reviewed the findings yet.
 
 Until a country's rule is verified, its findings stay neutral ("ingredient substitution").
 
@@ -158,7 +174,7 @@ Until a country's rule is verified, its findings stay neutral ("ingredient subst
 | 0. Setup | Repository, environment, project structure | ✅ Done |
 | 1. Data | Data schema, validator, first labels | 🟡 Data collected; packs not verified |
 | 2. Parse & normalise | Clean, standardised ingredient lists | ✅ Done for four labels |
-| 3. Compare & rules | Four finding types with evidence | 🟡 Comparison done; rules to do |
+| 3. Compare & rules | Findings with evidence | 🟡 Built; UAE and Malaysia rules open |
 | 4. Integrate | Backend API and our own front-end | 🟡 API works; front-end to do |
 | 5. Polish | Tests, documentation, demo | ⬜ To do |
 

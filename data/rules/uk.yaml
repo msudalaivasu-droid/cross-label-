@@ -1,0 +1,14 @@
+country: United Kingdom
+verified: true
+checked_on: "2026-12-29"
+citation: Cocoa and Chocolate Products (England) Regulations 2003, regulations 3, 6 and 7 and Schedule 2
+url: "https://www.legislation.gov.uk/uksi/2003/1659"
+vegetable_fat:
+  max_percent: 5
+  permitted_fats: [illipe_fat, palm_fat, sal_fat, shea_fat, kokum_fat, mango_kernel_fat]
+  statement: Contains vegetable fats in addition to cocoa butter
+  statement_must_have:
+    - [vegetable fat]
+    - [in addition to cocoa butter]
+notes:
+  - These regulations apply to England. Scotland and Northern Ireland have their own 2003 regulations.

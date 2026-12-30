@@ -1,0 +1,14 @@
+country: India
+verified: true          # the rule text was read on the official site; a food expert has not reviewed it
+checked_on: "2026-12-29"
+citation: FSSAI Food Products Standards and Food Additives Regulations 2011, regulation 2.7.4 (Chocolate)
+url: "https://www.fssai.gov.in/upload/uploadfiles/files/Chapter%202_7%20(Sweets%20and%20Confectionary).pdf"
+vegetable_fat:
+  max_percent: 5
+  permitted_fats: null   # the rule describes the kind of fat and names no list
+  statement: Contains cocoa butter equivalent / vegetable fat in addition to cocoa butter
+  statement_must_have:   # one phrase from every line
+    - [cocoa butter equivalent, vegetable fat]
+    - [in addition to cocoa butter]
+notes:
+  - A 2017 FSSAI press note says the quantity of vegetable fat is declared. The regulation text we read does not say so, so this is not checked.

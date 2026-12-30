@@ -46,3 +46,33 @@ def load_labels(folder: Path = DATA_DIR / "labels") -> dict[str, dict]:
 
 def load_dictionary(path: Path = DATA_DIR / "ingredients.yaml") -> dict:
     return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+
+
+def check_rule(rule: dict, file_name: str = "rule") -> dict:
+    if not isinstance(rule, dict):
+        raise DataError(f"{file_name}: the file is empty or is not a rule")
+    missing = [key for key in ("country", "verified", "checked_on", "citation", "url") if rule.get(key) in (None, "")]
+    if missing:
+        raise DataError(f"{file_name}: missing {', '.join(missing)}")
+    if not isinstance(rule["verified"], bool):
+        raise DataError(f"{file_name}: verified must be true or false")
+    if not rule["url"].startswith("https://"):
+        raise DataError(f"{file_name}: the rule needs an https link")
+    if rule["verified"]:
+        fat = rule.get("vegetable_fat") or {}
+        if not all(fat.get(key) for key in ("max_percent", "statement", "statement_must_have")):
+            raise DataError(f"{file_name}: a verified rule needs its limit and its statement")
+    elif not rule.get("open_reason"):
+        raise DataError(f"{file_name}: a rule that is not verified needs an open_reason")
+    return rule
+
+
+def load_rules(folder: Path = DATA_DIR / "rules") -> dict[str, dict]:
+    """Return every country rule, keyed by country."""
+    rules: dict[str, dict] = {}
+    for path in sorted(Path(folder).glob("*.yaml")):
+        rule = check_rule(yaml.safe_load(path.read_text(encoding="utf-8")), path.name)
+        if rule["country"] in rules:
+            raise DataError(f"{path.name}: {rule['country']} is already loaded")
+        rules[rule["country"]] = rule
+    return rules

@@ -3,7 +3,3 @@ __pycache__/
 .pytest_cache/
 .env
 
-.venv/
-__pycache__/
-.pytest_cache/
-.env

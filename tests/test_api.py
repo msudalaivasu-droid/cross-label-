@@ -14,7 +14,7 @@ def test_compare_two_countries():
     answer = client.get("/api/compare", params={"countries": ["India", "Malaysia"]})
     body = answer.json()
     assert answer.status_code == 200 and body["countries"] == ["India", "Malaysia"]
-    assert any(d["sentence"] == "Soya lecithin is listed for Malaysia and not for India." for d in body["differences"])
+    assert any(f["sentence"] == "Soya lecithin is listed for Malaysia and not for India." for f in body["findings"])
     assert set(body["labels"]) == {"India", "Malaysia"}
 
 
@@ -37,3 +37,21 @@ def test_bad_label_is_refused(text, status):
 def test_front_end_is_served():
     page = client.get("/")
     assert page.status_code == 200 and "CrossLabel" in page.text
+
+
+def test_every_finding_has_proof_and_a_source():
+    body = client.get("/api/compare", params={"countries": ["India", "United Kingdom", "UAE", "Malaysia"]}).json()
+    assert body["findings"] and "not legal findings" in body["disclaimer"] and "Not reviewed" in body["review"]
+    for finding in body["findings"]:
+        assert finding["evidence"]
+        assert all(e["label_text"] and e["sources"] for e in finding["evidence"]), finding["sentence"]
+
+
+def test_check_label():
+    body = client.post("/api/check-label", json={"country": "United Kingdom", "text": "Sugar, vegetable fats (palm) (7%), Zzz"}).json()
+    assert body["unknown"] == ["Zzz"] and body["rule_check"]["status"] == "check_pack"
+
+
+@pytest.mark.parametrize("data, status", [({"text": "Sugar", "country": "Mars"}, 404), ({"text": "", "country": "UAE"}, 400), ({"text": "Sugar"}, 422)])
+def test_bad_check_is_refused(data, status):
+    assert client.post("/api/check-label", json=data).status_code == status

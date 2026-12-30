@@ -1,6 +1,6 @@
 import pytest
 
-from src.compare import energy_gap, ingredient_findings, ingredient_table, nutrition_table, read_ingredients
+from src.compare import energy_gap, ingredient_table, nutrition_table, read_ingredients
 from src.loader import DataError, check_label, load_dictionary, load_labels
 from src.parser import ParseError, parse_ingredients
 
@@ -57,18 +57,6 @@ def test_bad_text_gives_a_clear_error(text):
 
 def test_heading_and_full_stop_are_ignored():
     assert [i.key for i in read("Ingredients: Sugar, Cocoa mass.")] == ["sugar", "cocoa_mass"]
-
-
-def test_findings_name_countries_and_show_label_text():
-    ingredients = {c: read(label["ingredients_text"]) for c, label in LABELS.items()}
-    soya = next(f for f in ingredient_findings(ingredients) if "Soya lecithin" in f["sentence"])
-    assert soya["sentence"].startswith("Soya lecithin is listed for Malaysia and not for ")
-    assert soya["evidence"] == {"Malaysia": "Soya Lecithin (INS322)"}
-
-
-def test_same_label_has_no_findings():
-    items = read(LABELS["India"]["ingredients_text"])
-    assert ingredient_findings({"A": items, "B": items}) == []
 
 
 def test_unknown_ingredients_stay_separate():

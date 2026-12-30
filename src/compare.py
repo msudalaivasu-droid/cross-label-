@@ -1,4 +1,4 @@
-"""Compare labels. Sentences are neutral and come only from the templates here."""
+"""Put labels side by side. The findings are made in src/findings.py."""
 from __future__ import annotations
 
 from src.normalizer import Ingredient, Normalizer
@@ -10,7 +10,6 @@ NUTRIENTS = {
     "added_sugars_g": "Added sugars (g)", "fibre_g": "Fibre (g)", "protein_g": "Protein (g)",
     "salt_g": "Salt (g)",
 }
-ONLY_SOME = "{name} is listed for {present} and not for {absent}."
 
 
 def read_ingredients(text: str, dictionary: dict) -> list[Ingredient]:
@@ -27,21 +26,6 @@ def ingredient_table(ingredients: dict[str, list[Ingredient]]) -> list[dict]:
                 "Ingredient": item.name, "Type": item.type, **{c: None for c in ingredients}})
             row[country] = item.position
     return list(rows.values())
-
-
-def ingredient_findings(ingredients: dict[str, list[Ingredient]]) -> list[dict]:
-    """Every ingredient that some of the labels list and others do not, with its label text."""
-    findings = []
-    for row in ingredient_table(ingredients):
-        present = [c for c in ingredients if row[c] is not None]
-        absent = [c for c in ingredients if row[c] is None]
-        if absent:
-            findings.append({
-                "type": row["Type"],
-                "sentence": ONLY_SOME.format(name=row["Ingredient"], present=", ".join(present), absent=", ".join(absent)),
-                "evidence": {c: next(i.text for i in ingredients[c] if i.name == row["Ingredient"]) for c in present},
-            })
-    return findings
 
 
 def nutrition_table(labels: dict[str, dict]) -> list[dict]:
