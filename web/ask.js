@@ -7,8 +7,10 @@ const result = document.getElementById("result");
 
 const EXAMPLES = [
   "Can ice cream in India contain palm oil?",
-  "How much vegetable fat can UK milk chocolate have?",
-  "Which allergens must a label in Malaysia show?",
+  "Which country has the most sugar in Dairy Milk?",
+  "What is different between India and the UK?",
+  "What is E442?",
+  "What can this app do?",
 ];
 
 for (const text of EXAMPLES) {
@@ -20,8 +22,12 @@ for (const text of EXAMPLES) {
 
 function makeSource(source) {
   const card = make("article", undefined, "card");
-  const status = source.kind === "label" ? "Label from a shop website" : source.verified ? "Verified rule" : "Rule not verified yet";
-  card.append(make("span", status, "badge" + (source.kind === "rule" && source.verified ? " verified" : "")));
+  const names = {
+    rule: source.verified ? "Verified rule" : "Rule not verified yet",
+    label: source.verified ? "Label checked on a real pack" : "Label from a shop website",
+    compare: "Our comparison", dictionary: "Our dictionary", app: "About this app",
+  };
+  card.append(make("span", names[source.kind], "badge" + (source.kind === "rule" && source.verified ? " verified" : "")));
   card.append(make("h3", "[" + source.number + "] " + source.title), make("p", source.text, "note"));
   const link = make("p", "Source: ", "note");
   link.append(makeLink(source.source, source.url));

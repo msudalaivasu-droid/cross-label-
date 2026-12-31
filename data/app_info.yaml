@@ -1,0 +1,41 @@
+# What the Ask page may say about the app itself.
+# keywords: words that people use when they ask about this. {countries} and {products} are filled in by the code.
+- title: What CrossLabel is
+  keywords: crosslabel app project purpose goal objective about
+  text: CrossLabel is a web app. It compares the label of the same packaged food in different countries and shows proof for every difference. The first product it compares is Cadbury Dairy Milk (plain).
+- title: What you can do in the app
+  keywords: app feature use help hello hi function page do user guide work start
+  text: "The app has three pages. Compare countries puts labels side by side and shows the proof of each difference. Check a label reads a pasted label and checks it against one country's rules. Ask answers questions from the app's own data."
+- title: How to use the app
+  keywords: app use how step guide compare check paste button help
+  text: "To compare, open Compare countries, tick two or more countries and click Compare labels. Click See the proof on a card to see the label text, source and rule. To check a pack, open Check a label, choose the product and country, paste the ingredients and click Check label."
+- title: Countries and products in the app
+  keywords: app country product which list available support compare check
+  text: "The app compares Cadbury Dairy Milk (plain) in: {countries}. The Check a label page has rules for these products: {products}."
+- title: How the app works
+  keywords: app work how process step flow process split prove
+  text: "The app splits the label text into single ingredients, gives each one a standard name from its dictionary, checks the country's rules, and adds the label text, source and date as proof."
+- title: Technology of the app
+  keywords: app technology tech stack built language framework backend frontend front end database tool python fastapi rego opa javascript code made
+  text: "The backend uses Python and FastAPI. The food rules are written in Rego, the language of Open Policy Agent. The pages use HTML, CSS and JavaScript. Labels and ingredient names are stored in YAML files. pytest runs the tests."
+- title: How the app uses AI
+  keywords: app ai llm rag gemini artificial intelligence model answer trust hallucination decide
+  text: "AI is used only on the Ask page. The app first searches its own data, and then an AI model writes an answer from only what was found. This is called RAG. The code checks the source numbers and the figures in the answer. AI never decides if a label meets a rule; the Rego rules do."
+- title: Where the data comes from
+  keywords: app data source website collect date label come proof trust reliable accurate old update
+  text: "The labels were collected from shop websites and Open Food Facts on 26 December 2026. Each label keeps its sources and date. Recipes may have changed since then."
+- title: Limits of the app
+  keywords: app limit limitation weakness problem cannot verified check real pack accurate trust scan photo future missing
+  text: "The labels have not been checked on real packs yet. A food technologist has not reviewed the findings yet. The UAE rules and the Malaysia milk chocolate rule are not verified. The app cannot read photos, test food, or give health or legal advice."
+- title: Who made the app
+  keywords: app team member who made make create creator developer built build name student intern internship anudip author
+  text: "CrossLabel is an ANUDIP internship project by three people: M. Sudalai (backend and data), Mathan Kumar (front-end) and Anusha (testing and documentation)."
+- title: Who the app is for
+  keywords: app user customer audience who for buyer shopper journalist
+  text: "CrossLabel is for shoppers and journalists. Health apps can use it too."
+- title: What the results in the app mean
+  keywords: app result mean meaning badge card finding wording permitted variation substitution doubtful pack
+  text: "Different wording means that labels use different words for the same kind of ingredient. Ingredient difference means that the labels list different ingredients. Permitted variation means that the verified rules of the compared countries allow vegetable fat. Look at the real pack means that a listing shows a possible problem."
+- title: The product in the app
+  keywords: product dairy milk cadbury chocolate bar brand overview about
+  text: "The product is Cadbury Dairy Milk (plain), a milk chocolate bar. For each country the app holds its ingredients, allergens, nutrition per 100 g, pack size, sources and date. Countries: {countries}. The app has no prices."

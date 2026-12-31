@@ -9,9 +9,10 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from src.ask import AskError, Library, ask_llm, load_settings
+from src.ask import AskError, ask_llm, load_settings, only_cited
 from src.compare import NUTRIENTS, ingredient_table, nutrition_table, read_ingredients
 from src.findings import ingredient_findings, nutrition_findings, rule_findings
+from src.library import Library
 from src.loader import DataError, load_dictionary, load_labels
 from src.normalizer import Ingredient
 from src.parser import ParseError
@@ -24,7 +25,7 @@ REVIEW = "Not reviewed by a food technologist yet."
 
 # A broken data file stops the start-up, with its reason.
 LABELS, DICTIONARY, ENGINE = load_labels(), load_dictionary(), PolicyEngine()
-LIBRARY, SETTINGS = Library(ENGINE.ask("data.crosslabel.all_rules", {}), LABELS), load_settings()
+LIBRARY, SETTINGS = Library(ENGINE.ask("data.crosslabel.all_rules", {}), LABELS, DICTIONARY), load_settings()
 RULE_VERIFIED = ENGINE.ask("data.crosslabel.chocolate_rules", {})
 if set(LABELS) - set(RULE_VERIFIED):
     raise DataError(f"No rule for: {', '.join(sorted(set(LABELS) - set(RULE_VERIFIED)))}")
@@ -131,19 +132,20 @@ def check_pasted_label(label: LabelToCheck) -> dict:
 
 @app.post("/api/ask")
 def ask(question: Question) -> dict:
-    """Search our own rules and labels, then let the AI explain only what was found."""
+    """Search our own data, then let the AI explain only what was found."""
     sources = LIBRARY.search(question.question)
     reply = {"status": "no_source", "answer": None, "message": "I have no verified source for this.", "sources": []}
     if not sources:
         return reply
-    reply["sources"] = sources
+    reply["sources"] = sources[:4]   # the best ones, for when there is no AI answer
     try:
         answer = ask_llm(question.question, sources, SETTINGS)
     except AskError as error:
         return {**reply, "status": "sources_only", "message": str(error)}
     if answer is None:
-        return reply
-    return {**reply, "status": "answered", "answer": answer, "message": "Written by AI from the sources below. The rules decide, not the AI."}
+        return {**reply, "sources": []}
+    answer, cited = only_cited(answer, sources)
+    return {**reply, "status": "answered", "answer": answer, "sources": cited, "message": "Written by AI from the sources below. Check the sources if it matters."}
 
 
 # Last, so that the /api addresses above are found first.

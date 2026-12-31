@@ -54,7 +54,7 @@ Features:
 - Evidence card for every finding (label line, rule, source, date)
 - **Paste a label**: check any milk chocolate, ice cream or biscuit label against one country's rules
 
-- **Ask**: type a question; AI answers only from our own rules and labels, with links (RAG)
+- **Ask**: type a question; AI answers only from the data in this app: products, comparisons, ingredients, rules and the app itself, with links (RAG)
 
 **Core principle:** no claim without a label line or a cited rule. Finding text comes only from fixed, neutral templates.
 
@@ -98,6 +98,7 @@ Current layout:
 cross-label-/
 ├── data/
 │   ├── labels/              # one YAML file per country label, with its sources
+│   ├── app_info.yaml        # what the Ask page may say about the app
 │   └── ingredients.yaml     # ingredient dictionary: spellings → standard name
 ├── policies/                # the rules, in Rego: chocolate, ice cream, biscuit, allergens
 ├── src/
@@ -107,7 +108,8 @@ cross-label-/
 │   ├── compare.py           # ingredient and nutrition tables
 │   ├── policy.py            # ask the Rego policies which rules a label meets
 │   ├── findings.py          # findings with proof, from fixed sentences
-│   ├── ask.py               # search, AI answer, and the check of that answer
+│   ├── library.py           # everything the Ask page may use, and the search
+│   ├── ask.py               # the AI answer, and the check of that answer
 │   └── api.py               # backend API for the front-end
 ├── web/                     # front-end
 │   ├── index.html, app.js   # compare countries

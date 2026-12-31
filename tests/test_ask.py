@@ -25,23 +25,103 @@ def answer(content, status=200, question=QUESTION):
     return ask_llm(question, api.LIBRARY.search(question), SETTINGS, reply(content, status), wait=0)
 
 
-@pytest.mark.parametrize("question, first", [
+@pytest.mark.parametrize("question, wanted", [
+    # rules
     (QUESTION, "Ice cream: India"),
     ("palm oil in Malaysian ice cream", "Ice cream: Malaysia"),
     ("How much vegetable fat can UK milk chocolate have?", "Vegetable fat in milk chocolate: United Kingdom"),
     ("Which allergens must a label in Malaysia show?", "Allergens: Malaysia"),
     ("What are the biscuit limits in India?", "Biscuit: India"),
+    ("Is the UAE chocolate rule verified?", "Vegetable fat in milk chocolate: UAE"),
+    # product data
     ("How much sugar is in Dairy Milk in the UAE?", "Dairy Milk nutrition: UAE"),
+    ("What are the ingredients of Dairy Milk in India?", "Dairy Milk ingredients: India"),
+    ("Does Dairy Milk in Malaysia contain soya?", "Dairy Milk allergens: Malaysia"),
+    ("What allergens are in Dairy Milk UK?", "Dairy Milk allergens: United Kingdom"),
+    ("What is the pack size in Malaysia?", "Dairy Milk pack and sources: Malaysia"),
+    ("Where does the India label data come from?", "Dairy Milk pack and sources: India"),
+    ("How many calories in Dairy Milk India?", "Dairy Milk nutrition: India"),
+    # comparisons
+    ("Which country has the most sugar in Dairy Milk?", "Total sugars (g) in every country"),
+    ("Which country has the lowest salt?", "Salt (g) in every country"),
+    ("Compare protein in India and UK", "Protein (g) in every country"),
+    ("highest saturated fat", "Saturated fat (g) in every country"),
+    ("What is different between India and the UK?", "Dairy Milk differences: India, United Kingdom"),
+    ("Is Dairy Milk the same in every country?", "Dairy Milk differences: India, Malaysia, UAE, United Kingdom"),
+    # dictionary
+    ("What is E442?", "Ingredient: Ammonium phosphatides"),
+    ("what is INS 476", "Ingredient: Polyglycerol polyricinoleate (PGPR)"),
+    ("Which countries use shea?", "Ingredient: Shea fat"),
+    ("Which label has soya lecithin?", "Ingredient: Soya lecithin"),
+    ("What is vegetable fat?", "Ingredient: Vegetable fat (source not named)"),
+    ("what is cocoa mass", "Ingredient: Cocoa mass"),
+    ("what are milk solids", "Ingredient: Milk solids"),
+    ("what is an emulsifier", "Ingredient: Lecithin (source not named)"),
+    # the app
+    ("What is CrossLabel?", "What CrossLabel is"),
+    ("What can this app do?", "What you can do in the app"),
+    ("How do I use the app?", "How to use the app"),
+    ("Which countries are in the app?", "Countries and products in the app"),
+    ("Which products can I check?", "Countries and products in the app"),
+    ("What technology is used?", "Technology of the app"),
+    ("Who made this app?", "Who made the app"),
+    ("Who are the team members?", "Who made the app"),
+    ("Does the app use AI?", "How the app uses AI"),
+    ("What are the limitations?", "Limits of the app"),
+    ("Where does the data come from?", "Where the data comes from"),
+    ("Which rules are not verified?", "Which rules are verified"),
+    ("Tell me about the product", "The product in the app"),
+    ("What does permitted variation mean?", "What the results in the app mean"),
 ])
-def test_search_finds_the_right_source(question, first):
-    assert api.LIBRARY.search(question)[0]["title"] == first
+def test_search_finds_the_right_source(question, wanted):
+    titles = [s["title"] for s in api.LIBRARY.search(question)]
+    assert wanted in titles[:4], titles   # the first four are shown when there is no AI
+
+
+@pytest.mark.parametrize("question, wanted", [
+    ("how much fat is in dairy milk", "Total fat (g) in every country"),
+    ("fat in india vs uk", "Total fat (g) in every country"),
+    ("what emulsifier is used in malaysia", "Dairy Milk ingredients: Malaysia"),
+    ("may contain nuts in India?", "Dairy Milk allergens: India"),
+    ("Does India label have palm oil?", "Ingredient: Palm fat"),
+    ("Tell me about Dairy Milk", "The product in the app"),
+    ("Does the UK label say it contains vegetable fat", "Dairy Milk ingredients: United Kingdom"),
+])
+def test_the_ai_gets_the_right_source(question, wanted):
+    assert wanted in [s["title"] for s in api.LIBRARY.search(question)]
 
 
 def test_search_keeps_to_the_country_that_was_asked():
-    assert {s["country"] for s in api.LIBRARY.search("vegetable fat in India")} == {"India"}
+    titles = [s["title"] for s in api.LIBRARY.search("vegetable fat rule in India")]
+    assert titles and not any(c in t for t in titles for c in ("UAE", "Malaysia", "United Kingdom"))
 
 
-@pytest.mark.parametrize("question", ["What is the capital of France?", "Who won the cricket match?", "???", "India"])
+def source(title):
+    return next(s["text"] for s in api.LIBRARY.sources if s["title"] == title)
+
+
+def test_the_texts_agree_with_the_data():
+    sugar = source("Total sugars (g) in every country")
+    assert "Highest: Malaysia, 58.3. Lowest: United Kingdom, 56." in sugar and "UAE 46 (doubtful)" in sugar
+    assert "Malaysia not found" in source("Saturated fat (g) in every country")
+    assert "labels of: Malaysia." in source("Ingredient: Soya lecithin")
+    assert "cannot know" in source("Ingredient: Shea fat") and "India" in source("Ingredient: Shea fat")
+    for country, label in api.LABELS.items():
+        assert " ".join(label["ingredients_text"].split()) in source(f"Dairy Milk ingredients: {country}")
+        assert country in source("Countries and products in the app")
+
+
+def test_every_ingredient_is_explained():
+    assert all(len(item.get("what", "").split()) >= 3 for item in api.DICTIONARY["ingredients"].values())
+    fat = source("Ingredient: Vegetable fat (source not named)")
+    assert "comes from plants" in fat and "India lists Fractionated Fat" in fat and "United Kingdom lists palm, shea" in fat
+
+
+def test_no_text_has_an_open_mark():
+    assert not any("{" in s["text"] for s in api.LIBRARY.sources)
+
+
+@pytest.mark.parametrize("question", ["What is the capital of France?", "Who won the cricket match?", "???", "India", "best pizza in Paris"])
 def test_no_source_means_no_answer(client, question):
     body = client.post("/api/ask", json={"question": question}).json()
     assert body["status"] == "no_source" and body["answer"] is None and body["sources"] == []
@@ -72,6 +152,29 @@ def test_ai_errors_have_a_clear_message(status, text):
     with pytest.raises(AskError, match=text) as error:
         answer("x", status)
     assert "test-key" not in str(error.value)
+
+
+def test_only_the_used_sources_are_shown(client, monkeypatch):
+    found = api.LIBRARY.search("fibre")
+    monkeypatch.setattr(api, "ask_llm", lambda *a: f"First [{found[2]['number']}]. Second [{found[0]['number']}].")
+    body = client.post("/api/ask", json={"question": "fibre"}).json()
+    assert body["answer"] == "First [1]. Second [2]."
+    assert [s["title"] for s in body["sources"]] == [found[2]["title"], found[0]["title"]]
+
+
+def test_a_number_must_be_in_the_source_that_is_named():
+    question = "sugar in Dairy Milk in India and UK"
+    by_title = {s["title"]: s["number"] for s in api.LIBRARY.search(question)}
+    good, wrong = by_title["Total sugars (g) in every country"], by_title["Dairy Milk ingredients: India"]
+    assert answer(f"India 57 g, UK 56 g [{good}, {wrong}].", question=question)
+    with pytest.raises(AskError):
+        answer(f"India has 57 g [{wrong}].", question=question)
+
+
+def test_a_failed_check_is_tried_again():
+    answers = ["Up to 7% [1].", "It is called frozen dessert [1]."]
+    ai = httpx.MockTransport(lambda r: httpx.Response(200, json={"choices": [{"message": {"content": answers.pop(0)}}]}))
+    assert "frozen" in ask_llm(QUESTION, api.LIBRARY.search(QUESTION), SETTINGS, ai, wait=0)
 
 
 def busy_then(content, *problems):

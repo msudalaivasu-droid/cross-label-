@@ -24,59 +24,61 @@ families:
   vegetable_fat: Vegetable fat
 
 ingredients:
-  sugar: {name: Sugar, type: Sweetener, spellings: [sugar]}
-  liquid_milk: {family: milk, allergen: milk, name: Liquid milk, type: Dairy, spellings: [milk]}
-  milk_solids: {family: milk, allergen: milk, name: Milk solids, type: Dairy, spellings: [milk solids]}
-  whole_milk_powder: {family: milk, allergen: milk, name: Whole milk powder, type: Dairy, spellings: [full cream milk powder, whole milk powder]}
-  cocoa_butter: {name: Cocoa butter, type: Cocoa, spellings: [cocoa butter]}
-  cocoa_mass: {family: cocoa, name: Cocoa mass, type: Cocoa, spellings: [cocoa mass]}
-  cocoa_solids: {family: cocoa, name: Cocoa solids, type: Cocoa, spellings: [cocoa solids]}
-  palm_fat: {family: vegetable_fat, name: Palm fat, type: Vegetable fat, spellings: [palm, palm oil, palm fat]}
-  shea_fat: {family: vegetable_fat, name: Shea fat, type: Vegetable fat, spellings: [shea, shea oil, shea fat]}
-  illipe_fat: {family: vegetable_fat, name: Illipe fat, type: Vegetable fat, spellings: [illipe, illipe fat]}
-  fractionated_fat: {family: vegetable_fat, name: Fractionated fat (source not named), type: Vegetable fat, spellings: [fractionated fat]}
+  sugar: {name: Sugar, type: Sweetener, spellings: [sugar], what: "A sweet ingredient made from sugar cane or sugar beet."}
+  liquid_milk: {family: milk, allergen: milk, name: Liquid milk, type: Dairy, spellings: [milk], what: "Milk in its normal liquid form."}
+  milk_solids: {family: milk, allergen: milk, name: Milk solids, type: Dairy, spellings: [milk solids], what: "The part of milk that is left when the water is taken out."}
+  whole_milk_powder: {family: milk, allergen: milk, name: Whole milk powder, type: Dairy, spellings: [full cream milk powder, whole milk powder], what: "Dried milk that still has its milk fat. It is also called full cream milk powder."}
+  cocoa_butter: {name: Cocoa butter, type: Cocoa, spellings: [cocoa butter], what: "The natural fat of the cocoa bean."}
+  cocoa_mass: {family: cocoa, name: Cocoa mass, type: Cocoa, spellings: [cocoa mass], what: "Ground cocoa beans. It holds both cocoa solids and cocoa butter."}
+  cocoa_solids: {family: cocoa, name: Cocoa solids, type: Cocoa, spellings: [cocoa solids], what: "The parts of a chocolate that come from the cocoa bean."}
+  palm_fat: {family: vegetable_fat, name: Palm fat, type: Vegetable fat, spellings: [palm, palm oil, palm fat], what: "Fat from the fruit of the oil palm tree."}
+  shea_fat: {family: vegetable_fat, name: Shea fat, type: Vegetable fat, spellings: [shea, shea oil, shea fat], what: "Fat from the nuts of the African shea tree."}
+  illipe_fat: {family: vegetable_fat, name: Illipe fat, type: Vegetable fat, spellings: [illipe, illipe fat], what: "Fat from the nuts of trees that grow in Southeast Asia, mainly Borneo."}
+  fractionated_fat: {family: vegetable_fat, name: Fractionated fat (source not named), type: Vegetable fat, spellings: [fractionated fat], what: "A fat that was separated into parts, so that a maker can use only the harder or softer part. The name does not say which plant it comes from."}
   unnamed_fat:
+    what: "Fat that comes from plants, such as palm or shea. Some makers add it to chocolate next to cocoa butter."
     family: vegetable_fat
     name: Vegetable fat (source not named)
     type: Vegetable fat
     spellings: [vegetable fat, edible vegetable fat, edible vegetable oil, refined vegetable oil, vegetable fats, vegetable oil, vegetable oils, non-hydrogenated vegetable fat, non-hydrogenated vegetable oils, cocoa butter equivalent]
-  sal_fat: {family: vegetable_fat, name: Sal fat, type: Vegetable fat, spellings: [sal, sal fat, sal oil]}
-  kokum_fat: {family: vegetable_fat, name: Kokum fat, type: Vegetable fat, spellings: [kokum, kokum fat, kokum gurgi]}
-  mango_kernel_fat: {family: vegetable_fat, name: Mango kernel fat, type: Vegetable fat, spellings: [mango kernel, mango kernel fat]}
-  lecithin: {name: Lecithin (source not named), type: Emulsifier, code: "322", spellings: [lecithin]}
-  soya_lecithin: {allergen: soya, name: Soya lecithin, type: Emulsifier, spellings: [soya lecithin, soy lecithin]}
-  ammonium_phosphatides: {name: Ammonium phosphatides, type: Emulsifier, code: "442", spellings: [ammonium phosphatide, ammonium phosphatides]}
-  pgpr: {name: Polyglycerol polyricinoleate (PGPR), type: Emulsifier, code: "476", spellings: [pgpr, polyglycerol polyricinoleate]}
+  sal_fat: {family: vegetable_fat, name: Sal fat, type: Vegetable fat, spellings: [sal, sal fat, sal oil], what: "Fat from the seeds of the sal tree, which grows in India."}
+  kokum_fat: {family: vegetable_fat, name: Kokum fat, type: Vegetable fat, spellings: [kokum, kokum fat, kokum gurgi], what: "Fat from the seeds of the kokum tree, which grows in India."}
+  mango_kernel_fat: {family: vegetable_fat, name: Mango kernel fat, type: Vegetable fat, spellings: [mango kernel, mango kernel fat], what: "Fat from the seed inside the mango stone."}
+  lecithin: {name: Lecithin (source not named), type: Emulsifier, code: "322", spellings: [lecithin], what: "An emulsifier that helps fat mix evenly with the other ingredients. It can come from soya, sunflower or other sources."}
+  soya_lecithin: {allergen: soya, name: Soya lecithin, type: Emulsifier, spellings: [soya lecithin, soy lecithin], what: "An emulsifier made from soybeans. It helps fat mix evenly with the other ingredients."}
+  ammonium_phosphatides: {name: Ammonium phosphatides, type: Emulsifier, code: "442", spellings: [ammonium phosphatide, ammonium phosphatides], what: "An emulsifier made from plant fat. It makes melted chocolate flow more easily."}
+  pgpr: {name: Polyglycerol polyricinoleate (PGPR), type: Emulsifier, code: "476", spellings: [pgpr, polyglycerol polyricinoleate], what: "An emulsifier made from glycerol and castor oil fatty acids. It makes melted chocolate flow more easily."}
   flavouring:
+    what: "Something added in a small amount to give taste or smell, such as vanilla."
     name: Flavouring
     type: Flavouring
     spellings: [flavour, flavours, flavouring, flavourings, natural and artificial flavours]
 
   # For biscuits and ice cream
-  wheat_flour: {allergen: gluten, name: Wheat flour, type: Cereal, spellings: [wheat flour, refined wheat flour, refined wheat flour (maida), maida, whole wheat flour, wholewheat flour, atta]}
-  oat_flakes: {allergen: gluten, name: Oats, type: Cereal, spellings: [oats, oat flakes, rolled oats]}
-  milk_fat: {allergen: milk, name: Milk fat, type: Dairy, spellings: [milk fat, butter oil, butterfat]}
-  butter: {allergen: milk, name: Butter, type: Dairy, spellings: [butter]}
-  cream: {allergen: milk, name: Cream, type: Dairy, spellings: [cream, milk cream]}
-  skimmed_milk: {allergen: milk, name: Skimmed milk, type: Dairy, spellings: [skimmed milk, skim milk, reconstituted skimmed milk]}
-  skimmed_milk_powder: {allergen: milk, name: Skimmed milk powder, type: Dairy, spellings: [skimmed milk powder, skim milk powder]}
-  milk_powder: {family: milk, allergen: milk, name: Milk powder, type: Dairy, spellings: [milk powder]}
-  whey: {allergen: milk, name: Whey, type: Dairy, spellings: [whey, whey powder, whey solids]}
-  egg: {allergen: egg, name: Egg, type: Egg, spellings: [egg, eggs, egg powder, egg yolk]}
-  peanut: {allergen: peanut, name: Peanut, type: Nut, spellings: [peanut, peanuts, groundnut]}
-  almond: {allergen: nut, name: Almond, type: Nut, spellings: [almond, almonds]}
-  cashew: {allergen: nut, name: Cashew, type: Nut, spellings: [cashew, cashews, cashew nuts]}
-  hazelnut: {allergen: nut, name: Hazelnut, type: Nut, spellings: [hazelnut, hazelnuts]}
-  coconut_fat: {family: vegetable_fat, name: Coconut fat, type: Vegetable fat, spellings: [coconut, coconut oil, coconut fat]}
-  palm_kernel_fat: {family: vegetable_fat, name: Palm kernel fat, type: Vegetable fat, spellings: [palm kernel, palm kernel oil]}
-  cocoa_powder: {name: Cocoa powder, type: Cocoa, spellings: [cocoa powder]}
-  water: {name: Water, type: Water, spellings: [water]}
-  salt: {name: Salt, type: Salt, spellings: [salt, iodised salt, iodized salt]}
-  invert_syrup: {name: Invert sugar syrup, type: Sweetener, spellings: [invert syrup, invert sugar syrup, invert sugar]}
-  glucose_syrup: {name: Glucose syrup, type: Sweetener, spellings: [glucose syrup, liquid glucose, glucose]}
-  ammonium_carbonates: {name: Ammonium carbonates, type: Raising agent, code: "503", spellings: [ammonium bicarbonate, ammonium carbonate]}
-  sodium_carbonates: {name: Sodium carbonates, type: Raising agent, code: "500", spellings: [sodium bicarbonate, baking soda]}
-  mono_diglycerides: {name: Mono- and diglycerides, type: Emulsifier, code: "471", spellings: [mono- and diglycerides of fatty acids, mono- and diglycerides]}
-  guar_gum: {name: Guar gum, type: Stabiliser, code: "412", spellings: [guar gum]}
-  locust_bean_gum: {name: Locust bean gum, type: Stabiliser, code: "410", spellings: [locust bean gum]}
-  carrageenan: {name: Carrageenan, type: Stabiliser, code: "407", spellings: [carrageenan]}
+  wheat_flour: {allergen: gluten, name: Wheat flour, type: Cereal, spellings: [wheat flour, refined wheat flour, refined wheat flour (maida), maida, whole wheat flour, wholewheat flour, atta], what: "Flour made from wheat grain. Refined wheat flour is called maida in India."}
+  oat_flakes: {allergen: gluten, name: Oats, type: Cereal, spellings: [oats, oat flakes, rolled oats], what: "Oat grains, often pressed flat."}
+  milk_fat: {allergen: milk, name: Milk fat, type: Dairy, spellings: [milk fat, butter oil, butterfat], what: "The natural fat of milk."}
+  butter: {allergen: milk, name: Butter, type: Dairy, spellings: [butter], what: "A dairy food made by churning cream."}
+  cream: {allergen: milk, name: Cream, type: Dairy, spellings: [cream, milk cream], what: "The part of milk that is rich in fat."}
+  skimmed_milk: {allergen: milk, name: Skimmed milk, type: Dairy, spellings: [skimmed milk, skim milk, reconstituted skimmed milk], what: "Milk with almost all of its fat taken out."}
+  skimmed_milk_powder: {allergen: milk, name: Skimmed milk powder, type: Dairy, spellings: [skimmed milk powder, skim milk powder], what: "Dried milk with almost all of its fat taken out."}
+  milk_powder: {family: milk, allergen: milk, name: Milk powder, type: Dairy, spellings: [milk powder], what: "Dried milk. The name does not say how much fat it has."}
+  whey: {allergen: milk, name: Whey, type: Dairy, spellings: [whey, whey powder, whey solids], what: "The liquid that is left when milk is made into cheese. It is often dried to a powder."}
+  egg: {allergen: egg, name: Egg, type: Egg, spellings: [egg, eggs, egg powder, egg yolk], what: "Hen's egg, used fresh or as a powder."}
+  peanut: {allergen: peanut, name: Peanut, type: Nut, spellings: [peanut, peanuts, groundnut], what: "A seed that grows underground. It is also called groundnut."}
+  almond: {allergen: nut, name: Almond, type: Nut, spellings: [almond, almonds], what: "A tree nut."}
+  cashew: {allergen: nut, name: Cashew, type: Nut, spellings: [cashew, cashews, cashew nuts], what: "A tree nut."}
+  hazelnut: {allergen: nut, name: Hazelnut, type: Nut, spellings: [hazelnut, hazelnuts], what: "A tree nut, often used with chocolate."}
+  coconut_fat: {family: vegetable_fat, name: Coconut fat, type: Vegetable fat, spellings: [coconut, coconut oil, coconut fat], what: "Fat from the white part of the coconut."}
+  palm_kernel_fat: {family: vegetable_fat, name: Palm kernel fat, type: Vegetable fat, spellings: [palm kernel, palm kernel oil], what: "Fat from the seed of the oil palm fruit. It is different from palm oil, which comes from the fruit flesh."}
+  cocoa_powder: {name: Cocoa powder, type: Cocoa, spellings: [cocoa powder], what: "Ground cocoa with part of its cocoa butter taken out."}
+  water: {name: Water, type: Water, spellings: [water], what: "Water, used to mix or dissolve the other ingredients."}
+  salt: {name: Salt, type: Salt, spellings: [salt, iodised salt, iodized salt], what: "Common salt, used for taste."}
+  invert_syrup: {name: Invert sugar syrup, type: Sweetener, spellings: [invert syrup, invert sugar syrup, invert sugar], what: "A sugar syrup in which the sugar is split into glucose and fructose."}
+  glucose_syrup: {name: Glucose syrup, type: Sweetener, spellings: [glucose syrup, liquid glucose, glucose], what: "A thick sweet syrup made from starch, such as maize or wheat starch."}
+  ammonium_carbonates: {name: Ammonium carbonates, type: Raising agent, code: "503", spellings: [ammonium bicarbonate, ammonium carbonate], what: "A raising agent. It gives off gas in the oven and makes biscuits light."}
+  sodium_carbonates: {name: Sodium carbonates, type: Raising agent, code: "500", spellings: [sodium bicarbonate, baking soda], what: "A raising agent. Baking soda belongs to this group. It gives off gas and makes dough rise."}
+  mono_diglycerides: {name: Mono- and diglycerides, type: Emulsifier, code: "471", spellings: [mono- and diglycerides of fatty acids, mono- and diglycerides], what: "An emulsifier made from fat. It helps fat and water stay mixed."}
+  guar_gum: {name: Guar gum, type: Stabiliser, code: "412", spellings: [guar gum], what: "A thickener made from guar beans. It helps ice cream stay smooth."}
+  locust_bean_gum: {name: Locust bean gum, type: Stabiliser, code: "410", spellings: [locust bean gum], what: "A thickener made from carob seeds. It helps ice cream stay smooth."}
+  carrageenan: {name: Carrageenan, type: Stabiliser, code: "407", spellings: [carrageenan], what: "A thickener made from red seaweed."}
