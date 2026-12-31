@@ -1,4 +1,4 @@
-"""Everything the Ask page may use, as short texts, and the search that finds the right ones (BM25)."""
+"""Everything the AI search may use, as short texts, and the search that finds the right ones (BM25)."""
 from __future__ import annotations
 
 import math

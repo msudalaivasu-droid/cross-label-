@@ -4,7 +4,7 @@
 
 CrossLabel compares the labels of one packaged food across countries and shows where ingredients and nutrition differ under the same brand name. Each difference comes with proof: the exact label line, the country's food rule, and its source.
 
-> **Status:** Working on a laptop, not online yet (internship project). The comparison of four Dairy Milk labels, the label check and the Ask page work. The labels are not yet checked against real packs. The UAE rules and the Malaysia milk chocolate rule are still open. See [Roadmap](#roadmap).
+> **Status:** Working on a laptop, not online yet (internship project). The comparison of four Dairy Milk labels, the label check and the AI search work. The labels are not yet checked against real packs. The UAE rules and the Malaysia milk chocolate rule are still open. See [Roadmap](#roadmap).
 
 ---
 
@@ -52,8 +52,8 @@ Features:
 - Product and country selection
 - Side-by-side ingredient and nutrition comparison
 - Evidence card for every finding (label line, rule, source, date)
-- **Paste a label**: check any milk chocolate, ice cream or biscuit label against one country's rules
-- **Ask**: type a question; AI answers only from the data in this app: products, comparisons, ingredients, rules and the app itself, with links (RAG)
+- **Check a label**: type or paste any milk chocolate, ice cream or biscuit label and check it against one or more countries' rules. A photo can be shown next to the form, but the app cannot read it yet
+- **Ask AI**: type a question in the search box; AI answers only from the data in this app: products, comparisons, ingredients, rules and the app itself, with links (RAG)
 
 **Core principle:** no claim without a label line or a cited rule. Finding text comes only from fixed, neutral templates. The Rego rules decide; the AI only explains.
 
@@ -73,7 +73,7 @@ Label files ──► Validate ──► Parse ──► Normalize ──► Com
 
 Labels and ingredient names live in YAML files, and country rules live in Rego files. The rules can be changed without touching the Python code.
 
-The **Ask** page works separately: it searches the app's own data, the AI writes an answer from only what was found, and the code checks the source numbers and figures in that answer (RAG).
+The **AI search** works separately: it searches the app's own data, the AI writes an answer from only what was found, and the code checks the source numbers and figures in that answer (RAG).
 
 ## Tech stack
 
@@ -84,7 +84,7 @@ The **Ask** page works separately: it searches the app's own data, the AI writes
 | Processing | Python | Parsing, normalisation and comparison tables |
 | Matching | difflib (suggestions only) | Suggests a near-matching name for a person to approve |
 | Rule engine | Rego (the policy language of Open Policy Agent), run with regopy | Rules are separate from the Python code and can be tested alone |
-| Search for the Ask page | BM25, written in Python | Finds the right rule or label; small and easy to explain |
+| Search for AI answers | BM25, written in Python | Finds the right rule or label; small and easy to explain |
 | AI answers | Any OpenAI-style API, Google Gemini by default | Explains what the search found; never decides a rule |
 | Backend API | FastAPI | Sends the comparison to the front-end as JSON |
 | Front-end | HTML, CSS, JavaScript | Our own design, with full control |
@@ -98,7 +98,7 @@ Current layout:
 cross-label-/
 ├── data/
 │   ├── labels/              # one YAML file per country label, with its sources
-│   ├── app_info.yaml        # what the Ask page may say about the app
+│   ├── app_info.yaml        # what the AI search may say about the app
 │   └── ingredients.yaml     # ingredient dictionary: spellings → standard name
 ├── policies/                # the rules, in Rego: chocolate, ice cream, biscuit, allergens
 ├── src/
@@ -108,14 +108,14 @@ cross-label-/
 │   ├── compare.py           # ingredient and nutrition tables
 │   ├── policy.py            # ask the Rego policies which rules a label meets
 │   ├── findings.py          # findings with proof, from fixed sentences
-│   ├── library.py           # everything the Ask page may use, and the search
+│   ├── library.py           # everything the AI search may use, and the search
 │   ├── ask.py               # the AI answer, and the check of that answer
 │   └── api.py               # backend API for the front-end
 ├── web/                     # front-end
-│   ├── index.html, app.js   # compare countries
-│   ├── check.html, check.js # check a pasted label
-│   ├── ask.html, ask.js     # ask a question
-│   ├── common.js            # helpers for all pages
+│   ├── index.html           # sign-in, compare and check a label
+│   ├── app.js               # shows the backend's answers
+│   ├── intro.js             # the logo intro
+│   ├── demo-data.js         # saved answers, used when the backend is off
 │   └── style.css            # the design
 ├── tests/                   # pytest tests
 ├── .env.example             # copy to .env for AI answers
@@ -169,7 +169,11 @@ uvicorn src.api:app --reload
 
 If the first AI model is busy, the app tries a second one. The server window shows the real reason of a problem.
 
-Never share the key or upload `.env`. Without a key, the Ask page still shows the matching sources. Do not type personal data into the page: on the free plan, Google may use the text to improve its products.
+Never share the key or upload `.env`. Without a key, the AI search still shows the matching sources. Do not type personal data into the search box: on the free plan, Google may use the text to improve its products.
+
+### Sign-in
+
+The sign-in screen is a design preview. There are no accounts yet: nothing typed there is checked, saved or sent. Every button on it opens the app.
 
 ## Data sources
 
@@ -203,7 +207,7 @@ Until a country's rule is verified, its findings stay neutral ("ingredient subst
 
 **In scope (MVP):** comparing Cadbury Dairy Milk in India, UK, UAE and Malaysia · checking a pasted milk chocolate, ice cream or biscuit label.
 
-**Not included:** photo scanning (OCR) · health scores or diet advice · legal judgements · staple foods.
+**Not included:** real user accounts · photo scanning (OCR) · health scores or diet advice · legal judgements · staple foods.
 
 ## Roadmap
 
@@ -214,8 +218,8 @@ Until a country's rule is verified, its findings stay neutral ("ingredient subst
 | 2. Parse & normalise | Clean, standardised ingredient lists | ✅ Done for four labels |
 | 3. Compare & rules | Findings with evidence | 🟡 Built; UAE rules and Malaysia milk chocolate rule open |
 | 4. Integrate | Backend API and our own front-end | ✅ Done |
-| 5. AI | Ask page with RAG and an AI model | ✅ Done |
-| 6. Polish | Tests, documentation, demo | 🟡 194 tests pass; documentation in progress |
+| 5. AI | AI search with RAG and an AI model | ✅ Done |
+| 6. Polish | Tests, documentation, demo | 🟡 195 tests pass; documentation in progress |
 | 7. Deploy | Put the app online | ⬜ To do |
 
 **After the MVP:** more milk chocolates → country comparisons for biscuits and ice creams → more countries → an API for nutrition and shopping apps.

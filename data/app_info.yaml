@@ -1,14 +1,14 @@
-# What the Ask page may say about the app itself.
+# What the AI search may say about the app itself.
 # keywords: words that people use when they ask about this. {countries} and {products} are filled in by the code.
 - title: What CrossLabel is
   keywords: crosslabel app project purpose goal objective about
   text: CrossLabel is a web app. It compares the label of the same packaged food in different countries and shows proof for every difference. The first product it compares is Cadbury Dairy Milk (plain).
 - title: What you can do in the app
   keywords: app feature use help hello hi function page do user guide work start
-  text: "The app has three pages. Compare countries puts labels side by side and shows the proof of each difference. Check a label reads a pasted label and checks it against one country's rules. Ask answers questions from the app's own data."
+  text: "The app has two pages. The Compare page puts labels side by side, shows the proof of each difference, and has a search box where you can ask questions about the app's own data. The Check a label page reads the ingredients you type or paste and checks them against the rules of one or more countries."
 - title: How to use the app
   keywords: app use how step guide compare check paste button help
-  text: "To compare, open Compare countries, tick two or more countries and click Compare labels. Click See the proof on a card to see the label text, source and rule. To check a pack, open Check a label, choose the product and country, paste the ingredients and click Check label."
+  text: "To compare, open the Compare page, tap two or more country packs and click the Compare button. Click a difference to see its label text, source, date and rule. Tap only one pack to read that label. To check your own pack, open Check a label, choose the product and countries, type or paste the ingredients and click Check this label. You can add a photo to look at while you type, but the app cannot read photos."
 - title: Countries and products in the app
   keywords: app country product which list available support compare check
   text: "The app compares Cadbury Dairy Milk (plain) in: {countries}. The Check a label page has rules for these products: {products}."
@@ -20,7 +20,7 @@
   text: "The backend uses Python and FastAPI. The food rules are written in Rego, the language of Open Policy Agent. The pages use HTML, CSS and JavaScript. Labels and ingredient names are stored in YAML files. pytest runs the tests."
 - title: How the app uses AI
   keywords: app ai llm rag gemini artificial intelligence model answer trust hallucination decide
-  text: "AI is used only on the Ask page. The app first searches its own data, and then an AI model writes an answer from only what was found. This is called RAG. The code checks the source numbers and the figures in the answer. AI never decides if a label meets a rule; the Rego rules do."
+  text: "AI is used only in the search box on the Compare page. The app first searches its own data, and then an AI model writes an answer from only what was found. This is called RAG. The code checks the source numbers and the figures in the answer. AI never decides if a label meets a rule; the Rego rules do."
 - title: Where the data comes from
   keywords: app data source website collect date label come proof trust reliable accurate old update
   text: "The labels were collected from shop websites and Open Food Facts on 26 December 2026. Each label keeps its sources and date. Recipes may have changed since then."

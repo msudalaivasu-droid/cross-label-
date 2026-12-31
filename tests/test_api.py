@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -37,7 +39,23 @@ def test_bad_label_is_refused(text, status):
 def test_front_end_is_served():
     page = client.get("/")
     assert page.status_code == 200 and "CrossLabel" in page.text
-    assert client.get("/check.html").status_code == 200
+    for file in ("style.css", "app.js", "intro.js", "demo-data.js"):   # every file the page needs
+        assert client.get("/" + file).status_code == 200
+
+
+def test_saved_demo_answers_match_the_backend():
+    """The page shows demo-data.js when the backend is off, so it must not get old."""
+    text = client.get("/demo-data.js").text
+    demo = json.loads(text[text.index("{"):text.rindex("}") + 1])
+    assert demo["countries"] == client.get("/api/countries").json()
+    for names, saved in demo["compare"].items():
+        now = client.get("/api/compare", params={"countries": names.split("|")}).json()
+        if "labels" not in saved:   # only the comparison of all countries holds the labels
+            del now["labels"]
+        assert saved == now
+    assert any("labels" in saved for saved in demo["compare"].values())
+    for country, saved in demo["sample"]["results"].items():
+        assert saved == client.post("/api/check-label", json={**demo["sample"]["input"], "country": country}).json()
 
 
 def test_every_finding_has_proof_and_a_source():

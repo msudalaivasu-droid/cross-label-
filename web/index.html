@@ -4,71 +4,142 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CrossLabel</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23220f08'/%3E%3Cg stroke-width='4'%3E%3Cpath stroke='%23fff' d='M9 7l20 26M15 5l17 22'/%3E%3Cpath stroke='%237ff0cf' d='M31 7L11 33M25 5L8 27'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Part 1: header -->
-  <header>
-    <h1>CrossLabel</h1>
-    <p>Same product, different country. See what the labels say.</p>
-    <nav>
-      <a href="index.html" aria-current="page">Compare countries</a>
-      <a href="check.html">Check a label</a>
-      <a href="ask.html">Ask</a>
+
+<!-- The logo mark. It is drawn once here and reused with <use href="#mark">. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="-50 -50 100 100">
+    <g transform="rotate(-38)" fill="#fff">
+      <rect x="-17" y="-48" width="8" height="96"/><rect x="-6" y="-48" width="3" height="96"/>
+      <rect x="0" y="-48" width="5" height="96"/><rect x="9" y="-48" width="9" height="96"/>
+    </g>
+    <g transform="rotate(38)" fill="#7ff0cf">
+      <rect x="-17" y="-48" width="9" height="96"/><rect x="-5" y="-48" width="5" height="96"/>
+      <rect x="3" y="-48" width="3" height="96"/><rect x="9" y="-48" width="8" height="96"/>
+    </g>
+  </symbol>
+</svg>
+
+<!-- 1. Intro: the logo, before the app -->
+<div id="intro" role="img" aria-label="CrossLabel">
+  <canvas id="intro-canvas"></canvas>
+  <div id="intro-name" aria-hidden="true"></div>
+  <button id="intro-skip" type="button">Skip intro</button>
+</div>
+
+<!-- 2. Login -->
+<main id="view-login" class="view" hidden>
+  <div class="login-art" aria-hidden="true"><svg><use href="#mark"/></svg></div>
+  <section class="login-copy">
+    <p class="brand"><svg aria-hidden="true"><use href="#mark"/></svg>CrossLabel</p>
+    <h1>Same brand. Different country.</h1>
+    <p>See what the label really says in India, the UK, the UAE and Malaysia, with proof for every difference.</p>
+  </section>
+  <form id="login-form" class="label-box">
+    <h2 id="login-title">Sign in</h2>
+    <label id="name-row" hidden>Full name<input id="login-name" type="text" autocomplete="name"></label>
+    <label>Email<input id="login-email" type="email" autocomplete="email" required></label>
+    <label>Password<input id="login-password" type="password" autocomplete="current-password" required></label>
+    <button class="btn dark" id="login-button" type="submit">Sign in</button>
+    <button class="btn line" id="login-guest" type="button">Continue as guest</button>
+    <p class="swap"><span id="swap-text">New to CrossLabel?</span> <button class="text" id="login-swap" type="button">Create an account</button></p>
+    <p class="fine">Design preview: accounts are not connected yet. What you type here is not checked, saved or sent.</p>
+  </form>
+</main>
+
+<!-- The app: everything after login -->
+<div id="app" hidden>
+  <header class="top">
+    <a class="brand" href="#home"><svg aria-hidden="true"><use href="#mark"/></svg>CrossLabel</a>
+    <nav aria-label="Main">
+      <a href="#home">Compare</a>
+      <a href="#check">Check a label</a>
     </nav>
+    <button class="text light" id="sign-out" type="button">Sign out</button>
   </header>
 
-  <main>
-    <!-- Part 2: country selector, and Part 3: Compare button -->
-    <form id="compare-form">
-      <h2>Cadbury Dairy Milk (plain)</h2>
-      <fieldset>
-        <legend>Choose two or more countries</legend>
-        <div id="countries"></div>
-      </fieldset>
-      <button id="compare-button" type="submit" disabled>Compare labels</button>
-      <p id="message" role="status">Loading countries…</p>
-    </form>
-
-    <!-- Everything in here is hidden until there is a result -->
-    <section id="result" hidden>
-      <!-- Part 5: difference cards -->
-      <h2>Differences</h2>
-      <p id="review"></p>
-      <div id="cards"></div>
-
-      <!-- Part 4: ingredient table -->
-      <h2>Ingredients</h2>
-      <p>The number is the ingredient's place on the label. Shaded rows are not on every label.</p>
-      <div class="table-scroll">
-        <table>
-          <thead id="table-head"></thead>
-          <tbody id="table-body"></tbody>
-        </table>
+  <!-- 3. Main page -->
+  <main id="view-home" class="view" hidden>
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>What does your label say abroad?</h1>
+        <form id="ask-form" role="search">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+          <input id="ask-input" type="search" minlength="3" maxlength="300" required placeholder="Ask AI about an ingredient or rule" aria-label="Ask AI about an ingredient or rule">
+          <button class="btn mint" id="ask-button" type="submit">Ask</button>
+        </form>
+        <div id="examples" class="chips" aria-label="Example questions"></div>
+        <div class="upload-row">
+          <button class="btn white" id="upload-button" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 15v5h16v-5"/></svg>Upload a label
+          </button>
+          <p>Add a photo of a milk chocolate, ice cream or biscuit pack, then type its ingredients.</p>
+        </div>
       </div>
-      <p class="small">“Not listed” can also mean that the label uses a different word, such as milk solids and milk powder.</p>
-
-      <!-- Part 6: nutrition table -->
-      <h2 class="next-part">Nutrition per 100 g</h2>
-      <p>Shaded rows differ by about 10% or more.</p>
-      <div class="table-scroll">
-        <table>
-          <thead id="nutrition-head"></thead>
-          <tbody id="nutrition-body"></tbody>
-        </table>
+      <div class="hero-shelf">
+        <p id="shelf-title">Cadbury Dairy Milk (plain). Tap one country to read its label, or more to compare.</p>
+        <div id="shelf" role="group" aria-labelledby="shelf-title"></div>
+        <button class="btn mint" id="show-result" type="button">Loading labels…</button>
       </div>
-      <div id="nutrition-notes"></div>
-      <details>
-        <summary>See where the values come from</summary>
-        <div class="proof" id="nutrition-proof"></div>
-      </details>
-
-      <p class="small" id="disclaimer"></p>
     </section>
+
+    <section id="answer" class="sheet answer" hidden tabindex="-1" aria-live="polite"></section>
+    <section id="result" class="sheet" tabindex="-1" aria-live="polite"></section>
   </main>
 
-  <script src="common.js"></script>
-  <script src="app.js"></script>
+  <!-- 4. Check a label -->
+  <main id="view-check" class="view" hidden>
+    <section class="check-head">
+      <h1>Check a label from your own pack</h1>
+      <p>Add a photo, copy the ingredients from it, and see how each country’s rules treat it.</p>
+    </section>
+    <form id="check-form" class="check">
+      <div class="photo">
+        <button type="button" id="drop">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 15v5h16v-5"/></svg>
+          <strong>Upload a label photo</strong>
+          <span>Or drop it here. JPG, PNG, WebP or a .txt file.</span>
+        </button>
+        <img id="photo" alt="Your label photo" hidden>
+        <button type="button" class="btn white" id="photo-change" hidden>Choose another photo</button>
+        <p id="photo-note" role="status">Your photo stays on this device.</p>
+      </div>
+      <div class="label-box">
+        <label>Ingredients, as printed<textarea id="check-text" rows="5" maxlength="5000" required placeholder="Milk solids, sugar, cocoa butter…"></textarea></label>
+        <div class="two">
+          <label>Product<select id="check-product"></select></label>
+          <label>Allergens declared<input id="check-contains" type="text" maxlength="300" placeholder="Milk, soya"></label>
+          <label>Total fat, g per 100 g<input id="check-fat" type="number" min="0" max="100" step="any"></label>
+          <label>Protein, g per 100 g<input id="check-protein" type="number" min="0" max="100" step="any"></label>
+        </div>
+        <label>Fat statement, if there is one<input id="check-statement" type="text" maxlength="500" placeholder="Contains vegetable fats in addition to cocoa butter"></label>
+        <fieldset><legend>Check against these countries</legend><div id="check-countries" class="picks"></div></fieldset>
+        <div class="buttons">
+          <button class="btn dark" id="check-button" type="submit">Check this label</button>
+          <button class="btn line" id="check-sample" type="button">Try a made-up sample</button>
+        </div>
+        <p id="check-message" role="status"></p>
+      </div>
+    </form>
+    <section id="check-result" class="sheet" hidden tabindex="-1" aria-live="polite"></section>
+  </main>
+
+  <footer>
+    <p id="mode"></p>
+    <p>CrossLabel is an ANUDIP internship project by M. Sudalai, Mathan Kumar M and Anusha. Product names belong to their owners.</p>
+    <button class="text light" id="replay" type="button">Play the intro again</button>
+  </footer>
+</div>
+
+<input id="file" type="file" accept="image/png,image/jpeg,image/webp,.txt,text/plain" hidden>
+
+<script src="intro.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
