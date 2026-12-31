@@ -9,12 +9,14 @@ rules := {
 		"verified": true, "checked_on": "2026-12-30", "how": "separate",
 		"citation": "FSSAI Labelling and Display Regulations 2020, regulation 5(14)",
 		"url": "https://www.fssai.gov.in/docs/food-law/regulations/Comp_Labelling_Display_Version_IX_04_12_2026.pdf",
+		"explain": "A food label in India must declare these allergens separately, for example in a Contains line: gluten cereals such as wheat, crustaceans, milk, egg, fish, peanuts, tree nuts, soybeans and sulphites.",
 		"allergens": ["gluten", "crustacean", "milk", "egg", "fish", "peanut", "nut", "soya", "sulphite"],
 	},
 	"United Kingdom": {
 		"verified": true, "checked_on": "2026-12-30", "how": "emphasis",
 		"citation": "Regulation (EU) No 1169/2011 as kept in UK law, Article 21 and Annex II",
 		"url": "https://www.legislation.gov.uk/eur/2011/1169/annex/II",
+		"explain": "A food label in the UK must make 14 allergens stand out in the ingredient list, for example in bold: gluten cereals such as wheat, crustaceans, eggs, fish, peanuts, soybeans, milk, tree nuts, celery, mustard, sesame, sulphites, lupin and molluscs.",
 		"allergens": ["gluten", "crustacean", "egg", "fish", "peanut", "soya", "milk", "nut", "celery", "mustard", "sesame", "sulphite", "lupin", "mollusc"],
 	},
 	"UAE": {
@@ -27,6 +29,7 @@ rules := {
 		"verified": true, "checked_on": "2026-12-30", "how": "declared",
 		"citation": "Food Regulations 1985, regulation 11(1)(ea) and 11(5)",
 		"url": "https://faolex.fao.org/docs/pdf/mal27305.pdf",
+		"explain": "A food label in Malaysia must declare these allergens: gluten cereals such as wheat, nuts including peanut and soybean, fish, milk and egg.",
 		"allergens": ["gluten", "nut", "peanut", "soya", "fish", "milk", "egg"],
 	},
 }

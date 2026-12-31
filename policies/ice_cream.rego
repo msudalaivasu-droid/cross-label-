@@ -9,17 +9,20 @@ rules := {
 		"verified": true, "checked_on": "2026-12-30",
 		"citation": "FSSAI Food Products Standards and Food Additives Regulations 2011, regulation 2.1.14 (Ice Cream)",
 		"url": "https://www.fssai.gov.in/upload/uploadfiles/files/Myth%20buster%20on%20Ice%20cream%20and%20frozen%20dessert%20.pdf",
+		"explain": "Plain ice cream in India needs at least 10% milk fat and 3.5% milk protein. The standard does not include vegetable fat such as palm oil. A product made with vegetable fat has its own standard and name, frozen dessert.",
 		"min_fat": 10, "min_protein": 3.5, # plain ice cream; medium fat and low fat types have other limits
 	},
 	"Malaysia": {
 		"verified": true, "checked_on": "2026-12-30",
 		"citation": "Food Regulations 1985, regulation 116 (Ice cream)",
 		"url": "https://faolex.fao.org/docs/pdf/mal27305.pdf",
+		"explain": "Ice cream in Malaysia needs at least 10% milk fat, vegetable fat such as palm oil, or a mix of both.",
 		"min_fat": 10,
 	},
 	"United Kingdom": {
 		"verified": true, "checked_on": "2026-12-30",
 		"citation": "Food Labelling Regulations 1996, revoked by the Food Information Regulations 2014, Schedule 6",
+		"explain": "The old UK minimum amounts for ice cream ended by 13 December 2018. We found no minimum amount of fat for ice cream in force now.",
 		"url": "https://www.legislation.gov.uk/uksi/2014/1855",
 	},
 	"UAE": {

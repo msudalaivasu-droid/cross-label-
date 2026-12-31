@@ -4,7 +4,7 @@
 
 CrossLabel compares the labels of one packaged food across countries and shows where ingredients and nutrition differ under the same brand name. Each difference comes with proof: the exact label line, the country's food rule, and its source.
 
-> **Status:** Early development (internship project). The comparison of four Dairy Milk labels works. The backend and both web pages work. Labels are not yet checked against real packs, and the UAE and Malaysia rules are not verified yet. See [Roadmap](#roadmap).
+> **Status:** Early development (internship project). The comparison of four Dairy Milk labels works. The backend and all three web pages work. Labels are not yet checked against real packs, and the UAE and Malaysia rules are not verified yet. See [Roadmap](#roadmap).
 
 ---
 
@@ -54,6 +54,8 @@ Features:
 - Evidence card for every finding (label line, rule, source, date)
 - **Paste a label**: check any milk chocolate, ice cream or biscuit label against one country's rules
 
+- **Ask**: type a question; AI answers only from our own rules and labels, with links (RAG)
+
 **Core principle:** no claim without a label line or a cited rule. Finding text comes only from fixed, neutral templates.
 
 ## How it works
@@ -81,6 +83,8 @@ The system is **data-driven**: labels, ingredient names and country rules live i
 | Processing | Python | Parsing, normalisation and comparison tables |
 | Matching | difflib (suggestions only) | Suggests a near-matching name for a person to approve |
 | Rule engine | Rego (the policy language of Open Policy Agent), run with regopy | Rules are separate from the Python code and can be tested alone |
+| Search for the Ask page | BM25, written in Python | Finds the right rule or label; small and easy to explain |
+| AI answers | Any OpenAI-style API, Google Gemini by default | Explains what the search found; never decides a rule |
 | Backend API | FastAPI | Sends the comparison to the front-end as JSON |
 | Front-end | HTML, CSS, JavaScript | Our own design, with full control |
 | Testing | pytest | Unit tests and golden tests on every verified label |
@@ -103,11 +107,13 @@ cross-label-/
 │   ├── compare.py           # ingredient and nutrition tables
 │   ├── policy.py            # ask the Rego policies which rules a label meets
 │   ├── findings.py          # findings with proof, from fixed sentences
+│   ├── ask.py               # search, AI answer, and the check of that answer
 │   └── api.py               # backend API for the front-end
 ├── web/                     # front-end
 │   ├── index.html, app.js   # compare countries
 │   ├── check.html, check.js # check a pasted label
-│   ├── common.js            # helpers for both pages
+│   ├── ask.html, ask.js     # ask a question
+│   ├── common.js            # helpers for all pages
 │   └── style.css            # the design
 ├── tests/                   # pytest tests
 ├── requirements.txt
@@ -123,6 +129,7 @@ cross-label-/
 | `POST /api/read-label` | The ingredients of a pasted label |
 | `GET /api/products` | The products that have rules |
 | `POST /api/check-label` | A pasted label checked against one country's rules |
+| `POST /api/ask` | An answer from our own sources, or "no verified source" |
 
 Try them at `http://localhost:8000/docs`.
 
@@ -149,6 +156,16 @@ pytest
 uvicorn src.api:app --reload
 # then open http://localhost:8000 (API guide: http://localhost:8000/docs)
 ```
+
+### Turn on AI answers (optional)
+
+1. Get a free key from [Google AI Studio](https://aistudio.google.com/apikey).
+2. Copy `.env.example`, name the copy `.env`, and put the key after `LLM_API_KEY=`.
+3. Restart the server.
+
+If the first AI model is busy, the app tries a second one. The server window shows the real reason of a problem.
+
+Never share the key or upload `.env`. Without a key, the Ask page still shows the matching sources. Do not type personal data into the page: on the free plan, Google may use the text to improve its products.
 
 ## Data sources
 

@@ -9,6 +9,7 @@ rules := {
 		"verified": true, "checked_on": "2026-12-29",
 		"citation": "FSSAI Food Products Standards and Food Additives Regulations 2011, regulation 2.7.4 (Chocolate)",
 		"url": "https://www.fssai.gov.in/upload/uploadfiles/files/Chapter%202_7%20(Sweets%20and%20Confectionary).pdf",
+		"explain": "Milk chocolate in India may contain vegetable fat other than cocoa butter, up to 5% of the finished product. The label must say that it contains cocoa butter equivalent or vegetable fat in addition to cocoa butter.",
 		"max_percent": 5,
 		"permitted_fats": [], # the rule describes the kind of fat and names no list
 		"statement": "Contains cocoa butter equivalent / vegetable fat in addition to cocoa butter",
@@ -18,6 +19,7 @@ rules := {
 		"verified": true, "checked_on": "2026-12-29", # applies to England; other UK nations have their own versions
 		"citation": "Cocoa and Chocolate Products (England) Regulations 2003, regulations 3, 6 and 7 and Schedule 2",
 		"url": "https://www.legislation.gov.uk/uksi/2003/1659",
+		"explain": "Milk chocolate in the UK may contain up to 5% of six named vegetable fats: illipe, palm oil, sal, shea, kokum and mango kernel. The label must say: contains vegetable fats in addition to cocoa butter.",
 		"max_percent": 5,
 		"permitted_fats": ["illipe_fat", "palm_fat", "sal_fat", "shea_fat", "kokum_fat", "mango_kernel_fat"],
 		"statement": "Contains vegetable fats in addition to cocoa butter",

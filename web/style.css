@@ -92,3 +92,10 @@ tr.differs { background: var(--shade); }
   #countries { grid-template-columns: 1fr; }
   th, td { padding: 9px 8px; font-size: 15px; }
 }
+
+/* Ask page */
+#answer { margin-top: 10px; font-size: 20px; }
+#examples { margin-top: 8px; }
+#examples button { padding: 8px 14px; font-size: 15px; font-weight: 500; text-align: left; }
+.badge.verified { background: #dff0e2; color: #1c5a2b; }
+#ask-form .field { margin-top: 20px; }

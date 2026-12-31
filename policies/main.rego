@@ -15,5 +15,13 @@ product_check := biscuit.check if input.product == "biscuit"
 
 checks := [product_check, allergens.check]
 
+# Every rule, for the Ask page.
+all_rules := {
+	"Vegetable fat in milk chocolate": chocolate.rules,
+	"Ice cream": ice_cream.rules,
+	"Biscuit": biscuit.rules,
+	"Allergens": allergens.rules,
+}
+
 # For each country: is the chocolate rule verified?
 chocolate_rules := {country: rule.verified | some country, rule in chocolate.rules}
