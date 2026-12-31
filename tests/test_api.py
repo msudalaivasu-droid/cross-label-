@@ -50,9 +50,21 @@ def test_every_finding_has_proof_and_a_source():
 
 def test_check_label():
     body = client.post("/api/check-label", json={"country": "United Kingdom", "text": "Sugar, vegetable fats (palm) (7%), Zzz"}).json()
-    assert body["unknown"] == ["Zzz"] and body["rule_check"]["status"] == "check_pack"
+    assert body["unknown"] == ["Zzz"] and body["rule_checks"][0]["status"] == "check_pack"
 
 
-@pytest.mark.parametrize("data, status", [({"text": "Sugar", "country": "Mars"}, 404), ({"text": "", "country": "UAE"}, 400), ({"text": "Sugar"}, 422)])
+@pytest.mark.parametrize("data, status", [({"text": "Sugar", "country": "Mars"}, 404), ({"text": "", "country": "UAE"}, 400), ({"text": "Sugar"}, 422),
+                                          ({"text": "Sugar", "country": "UAE", "product": "soup"}, 404),
+                                          ({"text": "Sugar", "country": "UAE", "fat_g": 101}, 422)])
 def test_bad_check_is_refused(data, status):
     assert client.post("/api/check-label", json=data).status_code == status
+
+
+def test_check_label_reads_the_contains_line():
+    label = {"country": "India", "product": "biscuit", "text": "Refined wheat flour (maida), sugar, milk solids", "contains": "Contains: Wheat, Milk."}
+    checks = client.post("/api/check-label", json=label).json()["rule_checks"]
+    assert [c["topic"] for c in checks] == ["Biscuit standard", "Allergens"] and checks[1]["status"] == "met"
+
+
+def test_products():
+    assert {p["id"] for p in client.get("/api/products").json()} == {"milk_chocolate", "ice_cream", "biscuit"}

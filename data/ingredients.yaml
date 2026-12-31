@@ -4,10 +4,16 @@
 # Words before a bracket that only name a group: the items inside are the ingredients.
 groups:
   emulsifier: [emulsifier, emulsifiers]
+  raising_agent: [raising agent, raising agents, leavening agent, leavening agents]
+  stabiliser: [stabiliser, stabilisers, stabilizer, stabilizers]
   vegetable_fat:
     - vegetable fat
     - vegetable fats
     - vegetable oils
+    - vegetable oil
+    - edible vegetable oil
+    - edible vegetable fat
+    - refined vegetable oil
     - non-hydrogenated vegetable fat
     - non-hydrogenated vegetable oils
 
@@ -19,9 +25,9 @@ families:
 
 ingredients:
   sugar: {name: Sugar, type: Sweetener, spellings: [sugar]}
-  liquid_milk: {family: milk, name: Liquid milk, type: Dairy, spellings: [milk]}
-  milk_solids: {family: milk, name: Milk solids, type: Dairy, spellings: [milk solids]}
-  whole_milk_powder: {family: milk, name: Whole milk powder, type: Dairy, spellings: [full cream milk powder, whole milk powder]}
+  liquid_milk: {family: milk, allergen: milk, name: Liquid milk, type: Dairy, spellings: [milk]}
+  milk_solids: {family: milk, allergen: milk, name: Milk solids, type: Dairy, spellings: [milk solids]}
+  whole_milk_powder: {family: milk, allergen: milk, name: Whole milk powder, type: Dairy, spellings: [full cream milk powder, whole milk powder]}
   cocoa_butter: {name: Cocoa butter, type: Cocoa, spellings: [cocoa butter]}
   cocoa_mass: {family: cocoa, name: Cocoa mass, type: Cocoa, spellings: [cocoa mass]}
   cocoa_solids: {family: cocoa, name: Cocoa solids, type: Cocoa, spellings: [cocoa solids]}
@@ -33,14 +39,44 @@ ingredients:
     family: vegetable_fat
     name: Vegetable fat (source not named)
     type: Vegetable fat
-    spellings: [vegetable fat, vegetable fats, vegetable oil, vegetable oils, non-hydrogenated vegetable fat, non-hydrogenated vegetable oils, cocoa butter equivalent]
+    spellings: [vegetable fat, edible vegetable fat, edible vegetable oil, refined vegetable oil, vegetable fats, vegetable oil, vegetable oils, non-hydrogenated vegetable fat, non-hydrogenated vegetable oils, cocoa butter equivalent]
   sal_fat: {family: vegetable_fat, name: Sal fat, type: Vegetable fat, spellings: [sal, sal fat, sal oil]}
   kokum_fat: {family: vegetable_fat, name: Kokum fat, type: Vegetable fat, spellings: [kokum, kokum fat, kokum gurgi]}
   mango_kernel_fat: {family: vegetable_fat, name: Mango kernel fat, type: Vegetable fat, spellings: [mango kernel, mango kernel fat]}
-  soya_lecithin: {name: Soya lecithin, type: Emulsifier, code: "322", spellings: [soya lecithin, soy lecithin]}
+  lecithin: {name: Lecithin (source not named), type: Emulsifier, code: "322", spellings: [lecithin]}
+  soya_lecithin: {allergen: soya, name: Soya lecithin, type: Emulsifier, spellings: [soya lecithin, soy lecithin]}
   ammonium_phosphatides: {name: Ammonium phosphatides, type: Emulsifier, code: "442", spellings: [ammonium phosphatide, ammonium phosphatides]}
   pgpr: {name: Polyglycerol polyricinoleate (PGPR), type: Emulsifier, code: "476", spellings: [pgpr, polyglycerol polyricinoleate]}
   flavouring:
     name: Flavouring
     type: Flavouring
     spellings: [flavour, flavours, flavouring, flavourings, natural and artificial flavours]
+
+  # For biscuits and ice cream
+  wheat_flour: {allergen: gluten, name: Wheat flour, type: Cereal, spellings: [wheat flour, refined wheat flour, refined wheat flour (maida), maida, whole wheat flour, wholewheat flour, atta]}
+  oat_flakes: {allergen: gluten, name: Oats, type: Cereal, spellings: [oats, oat flakes, rolled oats]}
+  milk_fat: {allergen: milk, name: Milk fat, type: Dairy, spellings: [milk fat, butter oil, butterfat]}
+  butter: {allergen: milk, name: Butter, type: Dairy, spellings: [butter]}
+  cream: {allergen: milk, name: Cream, type: Dairy, spellings: [cream, milk cream]}
+  skimmed_milk: {allergen: milk, name: Skimmed milk, type: Dairy, spellings: [skimmed milk, skim milk, reconstituted skimmed milk]}
+  skimmed_milk_powder: {allergen: milk, name: Skimmed milk powder, type: Dairy, spellings: [skimmed milk powder, skim milk powder]}
+  milk_powder: {family: milk, allergen: milk, name: Milk powder, type: Dairy, spellings: [milk powder]}
+  whey: {allergen: milk, name: Whey, type: Dairy, spellings: [whey, whey powder, whey solids]}
+  egg: {allergen: egg, name: Egg, type: Egg, spellings: [egg, eggs, egg powder, egg yolk]}
+  peanut: {allergen: peanut, name: Peanut, type: Nut, spellings: [peanut, peanuts, groundnut]}
+  almond: {allergen: nut, name: Almond, type: Nut, spellings: [almond, almonds]}
+  cashew: {allergen: nut, name: Cashew, type: Nut, spellings: [cashew, cashews, cashew nuts]}
+  hazelnut: {allergen: nut, name: Hazelnut, type: Nut, spellings: [hazelnut, hazelnuts]}
+  coconut_fat: {family: vegetable_fat, name: Coconut fat, type: Vegetable fat, spellings: [coconut, coconut oil, coconut fat]}
+  palm_kernel_fat: {family: vegetable_fat, name: Palm kernel fat, type: Vegetable fat, spellings: [palm kernel, palm kernel oil]}
+  cocoa_powder: {name: Cocoa powder, type: Cocoa, spellings: [cocoa powder]}
+  water: {name: Water, type: Water, spellings: [water]}
+  salt: {name: Salt, type: Salt, spellings: [salt, iodised salt, iodized salt]}
+  invert_syrup: {name: Invert sugar syrup, type: Sweetener, spellings: [invert syrup, invert sugar syrup, invert sugar]}
+  glucose_syrup: {name: Glucose syrup, type: Sweetener, spellings: [glucose syrup, liquid glucose, glucose]}
+  ammonium_carbonates: {name: Ammonium carbonates, type: Raising agent, code: "503", spellings: [ammonium bicarbonate, ammonium carbonate]}
+  sodium_carbonates: {name: Sodium carbonates, type: Raising agent, code: "500", spellings: [sodium bicarbonate, baking soda]}
+  mono_diglycerides: {name: Mono- and diglycerides, type: Emulsifier, code: "471", spellings: [mono- and diglycerides of fatty acids, mono- and diglycerides]}
+  guar_gum: {name: Guar gum, type: Stabiliser, code: "412", spellings: [guar gum]}
+  locust_bean_gum: {name: Locust bean gum, type: Stabiliser, code: "410", spellings: [locust bean gum]}
+  carrageenan: {name: Carrageenan, type: Stabiliser, code: "407", spellings: [carrageenan]}

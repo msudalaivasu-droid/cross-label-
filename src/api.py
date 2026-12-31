@@ -1,6 +1,7 @@
 """Backend API for the front-end. Run from the project folder: uvicorn src.api:app --reload"""
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Annotated
 
@@ -10,10 +11,10 @@ from pydantic import BaseModel, Field
 
 from src.compare import NUTRIENTS, ingredient_table, nutrition_table, read_ingredients
 from src.findings import ingredient_findings, nutrition_findings, rule_findings
-from src.loader import DataError, load_dictionary, load_labels, load_rules
+from src.loader import DataError, load_dictionary, load_labels
 from src.normalizer import Ingredient
 from src.parser import ParseError
-from src.rules import check_vegetable_fat
+from src.policy import PRODUCTS, PolicyEngine, check_label, make_input
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 DISCLAIMER = ("Based on product labels as listed on the dates shown. Findings describe what labels state and which "
@@ -21,9 +22,10 @@ DISCLAIMER = ("Based on product labels as listed on the dates shown. Findings de
 REVIEW = "Not reviewed by a food technologist yet."
 
 # A broken data file stops the start-up, with its reason.
-LABELS, DICTIONARY, RULES = load_labels(), load_dictionary(), load_rules()
-if set(LABELS) - set(RULES):
-    raise DataError(f"No rule file for: {', '.join(sorted(set(LABELS) - set(RULES)))}")
+LABELS, DICTIONARY, ENGINE = load_labels(), load_dictionary(), PolicyEngine()
+RULE_VERIFIED = ENGINE.ask("data.crosslabel.chocolate_rules", {})
+if set(LABELS) - set(RULE_VERIFIED):
+    raise DataError(f"No rule for: {', '.join(sorted(set(LABELS) - set(RULE_VERIFIED)))}")
 
 app = FastAPI(title="CrossLabel API")
 
@@ -34,7 +36,11 @@ class PastedLabel(BaseModel):
 
 class LabelToCheck(PastedLabel):
     country: str
+    product: str = "milk_chocolate"
     fat_statement: str = Field(default="", max_length=500)
+    contains: str = Field(default="", max_length=300)
+    fat_g: float | None = Field(default=None, ge=0, le=100)
+    protein_g: float | None = Field(default=None, ge=0, le=100)
 
 
 def read_or_refuse(text: str) -> list[Ingredient]:
@@ -52,7 +58,7 @@ def as_json(items: list[Ingredient]) -> list[dict]:
 @app.get("/api/countries")
 def countries() -> list[dict]:
     return [{"country": c, "pack": label["pack"], "verified": label["verified"],
-             "rule_verified": RULES[c]["verified"]} for c, label in LABELS.items()]
+             "rule_verified": RULE_VERIFIED[c]} for c, label in LABELS.items()]
 
 
 @app.get("/api/compare")
@@ -65,15 +71,19 @@ def compare(countries: Annotated[list[str], Query()]) -> dict:
         raise HTTPException(400, "Choose at least two countries")
     picked = {c: LABELS[c] for c in chosen}
     ingredients = {c: read_ingredients(label["ingredients_text"], DICTIONARY) for c, label in picked.items()}
-    checks = {c: check_vegetable_fat(ingredients[c], label.get("fat_statement"), RULES[c], label["verified"])
-              for c, label in picked.items()}
+    all_checks = {}
+    for c, label in picked.items():
+        question = make_input(c, "milk_chocolate", ingredients[c], fat_statement=label.get("fat_statement"),
+                              contains=label.get("contains"), label_verified=label["verified"])
+        all_checks[c] = check_label(ENGINE, question, ingredients[c])
+    checks = {c: found[0] for c, found in all_checks.items()}   # the vegetable fat rule
     return {
         "countries": chosen,
         "ingredients": ingredient_table(ingredients),
         "findings": (rule_findings(picked, checks)
-                     + ingredient_findings(ingredients, picked, checks, RULES, DICTIONARY["families"])
+                     + ingredient_findings(ingredients, picked, checks, DICTIONARY["families"])
                      + nutrition_findings(picked)),
-        "rule_checks": list(checks.values()),
+        "rule_checks": [check for found in all_checks.values() for check in found],
         "nutrition": nutrition_table(picked),
         "doubtful": [{"country": c, "nutrient": NUTRIENTS[key], "reason": reason}
                      for c, label in picked.items() for key, reason in (label.get("doubtful") or {}).items()],
@@ -88,16 +98,26 @@ def read_label(label: PastedLabel) -> list[dict]:
     return as_json(read_or_refuse(label.text))
 
 
+@app.get("/api/products")
+def products() -> list[dict]:
+    return [{"id": key, "name": name} for key, name in PRODUCTS.items()]
+
+
 @app.post("/api/check-label")
-def check_label(label: LabelToCheck) -> dict:
-    """Read a pasted milk chocolate label and run one country's rule on it."""
-    if label.country not in RULES:
+def check_pasted_label(label: LabelToCheck) -> dict:
+    """Read a pasted label and run one country's rules on it."""
+    if label.country not in RULE_VERIFIED:
         raise HTTPException(404, f"No rule for: {label.country}")
+    if label.product not in PRODUCTS:
+        raise HTTPException(404, f"No rules for the product: {label.product}")
     items = read_or_refuse(label.text)
+    question = make_input(label.country, label.product, items, fat_statement=label.fat_statement,
+                          contains=re.split(r",|;| and |&", re.sub(r"^\s*contains\s*:?", "", label.contains, flags=re.I).rstrip(". ")),
+                          nutrition={"fat_g": label.fat_g, "protein_g": label.protein_g})
     return {
         "ingredients": as_json(items),
         "unknown": [i.text for i in items if i.key is None],
-        "rule_check": check_vegetable_fat(items, label.fat_statement, RULES[label.country], label_verified=False),
+        "rule_checks": check_label(ENGINE, question, items),
         "review": REVIEW,
         "disclaimer": DISCLAIMER,
     }

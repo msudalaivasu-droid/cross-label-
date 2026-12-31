@@ -20,17 +20,43 @@
 
   <main>
     <form id="check-form">
-      <h2>Check a milk chocolate label</h2>
-      <p>Type or paste the text from a pack. We read the ingredients and check one country's vegetable fat rule.</p>
+      <h2>Check a label</h2>
+      <p>Type or paste the text from a pack. We read the ingredients and check one country's rules.</p>
 
-      <label class="field" for="country">Country where it is sold</label>
-      <select id="country" required></select>
+      <div class="pair">
+        <div>
+          <label class="field" for="product">Product</label>
+          <select id="product" required></select>
+        </div>
+        <div>
+          <label class="field" for="country">Country where it is sold</label>
+          <select id="country" required></select>
+        </div>
+      </div>
 
       <label class="field" for="text">Ingredients</label>
       <textarea id="text" rows="5" maxlength="5000" required placeholder="Sugar, cocoa butter, cocoa mass…"></textarea>
 
-      <label class="field" for="statement">Sentence about vegetable fat, if the pack has one</label>
-      <input id="statement" type="text" maxlength="500" placeholder="Contains vegetable fats in addition to cocoa butter">
+      <label class="field" for="contains">Allergen line, if the pack has one</label>
+      <input id="contains" type="text" maxlength="300" placeholder="Contains: milk, soy">
+
+      <!-- Only for milk chocolate -->
+      <div id="chocolate-fields">
+        <label class="field" for="statement">Sentence about vegetable fat, if the pack has one</label>
+        <input id="statement" type="text" maxlength="500" placeholder="Contains vegetable fats in addition to cocoa butter">
+      </div>
+
+      <!-- Only for ice cream -->
+      <div id="ice-cream-fields" class="pair" hidden>
+        <div>
+          <label class="field" for="fat">Total fat (g per 100 g)</label>
+          <input id="fat" type="number" min="0" max="100" step="any">
+        </div>
+        <div>
+          <label class="field" for="protein">Protein (g per 100 g)</label>
+          <input id="protein" type="number" min="0" max="100" step="any">
+        </div>
+      </div>
 
       <div class="buttons">
         <button id="check-button" type="submit" disabled>Check label</button>
@@ -40,9 +66,9 @@
     </form>
 
     <section id="result" hidden>
-      <h2>Rule check</h2>
+      <h2>Rule checks</h2>
       <p id="review"></p>
-      <div id="rule-card"></div>
+      <div id="rule-cards"></div>
 
       <h2 class="next-part">Ingredients we read</h2>
       <p id="unknown"></p>

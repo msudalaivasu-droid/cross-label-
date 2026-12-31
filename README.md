@@ -52,7 +52,7 @@ Features:
 - Product and country selection
 - Side-by-side ingredient and nutrition comparison
 - Evidence card for every finding (label line, rule, source, date)
-- **Paste a label**: run the same checks on any milk chocolate label
+- **Paste a label**: check any milk chocolate, ice cream or biscuit label against one country's rules
 
 **Core principle:** no claim without a label line or a cited rule. Finding text comes only from fixed, neutral templates.
 
@@ -77,9 +77,10 @@ The system is **data-driven**: labels, ingredient names and country rules live i
 | Layer | Technology | Why |
 |---|---|---|
 | Language | Python 3.11+ | One language for data, rules, app and tests |
-| Data storage | YAML + PyYAML | Human-readable, easy to review, clear git diffs |
+| Data storage | YAML + PyYAML | Labels and ingredient names that people can read and correct |
 | Processing | Python | Parsing, normalisation and comparison tables |
 | Matching | difflib (suggestions only) | Suggests a near-matching name for a person to approve |
+| Rule engine | Rego (the policy language of Open Policy Agent), run with regopy | Rules are separate from the Python code and can be tested alone |
 | Backend API | FastAPI | Sends the comparison to the front-end as JSON |
 | Front-end | HTML, CSS, JavaScript | Our own design, with full control |
 | Testing | pytest | Unit tests and golden tests on every verified label |
@@ -93,14 +94,14 @@ Current layout:
 cross-label-/
 ├── data/
 │   ├── labels/              # one YAML file per country label, with its sources
-│   ├── rules/               # one YAML file per country rule, verified or not
 │   └── ingredients.yaml     # ingredient dictionary: spellings → standard name
+├── policies/                # the rules, in Rego: chocolate, ice cream, biscuit, allergens
 ├── src/
 │   ├── loader.py            # load and check data files
 │   ├── parser.py            # split ingredient text
 │   ├── normalizer.py        # match ingredients to standard names
 │   ├── compare.py           # ingredient and nutrition tables
-│   ├── rules.py             # check the vegetable fat rule of a country
+│   ├── policy.py            # ask the Rego policies which rules a label meets
 │   ├── findings.py          # findings with proof, from fixed sentences
 │   └── api.py               # backend API for the front-end
 ├── web/                     # front-end
@@ -120,7 +121,8 @@ cross-label-/
 | `GET /api/countries` | Countries, pack, and whether the label and the rule are verified |
 | `GET /api/compare?countries=India&countries=UAE` | Ingredient table, findings with proof, rule checks, nutrition |
 | `POST /api/read-label` | The ingredients of a pasted label |
-| `POST /api/check-label` | A pasted label checked against one country's rule |
+| `GET /api/products` | The products that have rules |
+| `POST /api/check-label` | A pasted label checked against one country's rules |
 
 Try them at `http://localhost:8000/docs`.
 
@@ -157,7 +159,18 @@ Labels are collected from public sources in this order of preference: **pack pho
 | India | bigbasket, Open Food Facts | FSSAI Regulation 2.7.4 | Verified |
 | United Kingdom | Sainsbury's, Asda | Cocoa and Chocolate Products (England) Regulations 2003 | Verified |
 | UAE | Spinneys, Lulu, Carrefour UAE, noon | UAE.S GSO 567:2021 | Open: paid document, not read yet |
-| Malaysia | Lotus's, Vodus | Food Regulations 1985, regulations 279 and 281 | Open: use for milk chocolate not confirmed |
+| Malaysia | Lotus's, Vodus | Food Regulations 1985, regulations 279 and 281 | Open: regulation 281 for milk chocolate does not mention vegetable fat |
+
+### Rules by product
+
+| Rule | India | United Kingdom | UAE | Malaysia |
+|---|---|---|---|---|
+| Vegetable fat in milk chocolate | ✅ Up to 5%, with a statement | ✅ Up to 5%, six named fats, with a statement | ⬜ GSO 567:2021 not read | ⬜ Not clear for milk chocolate |
+| Ice cream | ✅ 10% milk fat, 3.5% milk protein, no vegetable fat (plain type) | ✅ No minimum found in force | ⬜ GSO 457:2021 not read | ✅ 10% milk fat, vegetable fat or both |
+| Biscuit | ✅ Laboratory limits only | ⬜ No product standard found | ⬜ GSO 989/2015 not read | ✅ No amount that a label can show |
+| Allergens | ✅ Regulation 5(14) | ✅ Annex II, 14 allergens | ⬜ GSO 2810:2025 not read | ✅ Regulation 11(5) |
+
+✅ read on an official site · ⬜ open. Links are in the files in `policies/`.
 
 "Verified" means that we read the rule on an official site. A food technologist has not reviewed the findings yet.
 
@@ -167,7 +180,7 @@ Until a country's rule is verified, its findings stay neutral ("ingredient subst
 
 ## Scope
 
-**In scope (MVP):** plain milk chocolate · Cadbury Dairy Milk · India, UK, UAE, Malaysia · four finding types · paste a label.
+**In scope (MVP):** comparing Cadbury Dairy Milk in India, UK, UAE and Malaysia · checking a pasted milk chocolate, ice cream or biscuit label.
 
 **Not included:** photo scanning (OCR) · health scores or diet advice · legal judgements · staple foods.
 

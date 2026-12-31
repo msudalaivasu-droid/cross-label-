@@ -20,6 +20,7 @@ class Ingredient:
     declared: str | None
     suggestion: str | None = None   # for a person to approve, never used by itself
     family: str | None = None       # ingredients that labels may describe in different words
+    allergen: str | None = None
 
 
 class Normalizer:
@@ -50,7 +51,7 @@ class Normalizer:
         if key:
             entry = self.entries[key]
             return Ingredient(key, entry["name"], entry["type"], item.position, item.text, item.declared,
-                              family=entry.get("family"))
+                              family=entry.get("family"), allergen=entry.get("allergen"))
         name = take_brackets(item.text)[0].lower()
         close = get_close_matches(name, self.by_spelling, n=1, cutoff=0.8)
         suggestion = self.entries[self.by_spelling[close[0]]]["name"] if close else None

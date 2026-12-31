@@ -3,8 +3,8 @@ from __future__ import annotations
 
 from src.compare import NUTRIENTS, nutrition_table
 from src.normalizer import Ingredient
-from src.rules import CANNOT_CHECK, CHECK_PACK, MET, NOT_MET
 
+MET, NOT_MET, CHECK_PACK, CANNOT_CHECK = "met", "not_met", "check_pack", "cannot_check"   # as in /policies
 SUBSTITUTION, PERMITTED = "ingredient_substitution", "permitted_variation"
 RULE_NOT_MET, NUTRITION, WORDING = "regulatory_non_compliance", "nutritional_difference", "wording_difference"
 
@@ -30,7 +30,7 @@ def sources_for(label: dict, *topics: str) -> list[dict]:
 
 
 def ingredient_findings(ingredients: dict[str, list[Ingredient]], labels: dict[str, dict],
-                        checks: dict[str, dict], rules: dict[str, dict], families: dict[str, str]) -> list[dict]:
+                        checks: dict[str, dict], families: dict[str, str]) -> list[dict]:
     groups: dict[str, dict[str, list[Ingredient]]] = {}
     for country, items in ingredients.items():
         for item in items:
@@ -65,7 +65,7 @@ def ingredient_findings(ingredients: dict[str, list[Ingredient]], labels: dict[s
             elif seen <= {MET, CANNOT_CHECK}:   # every rule is verified and nothing speaks against it
                 finding["type"] = PERMITTED
                 finding["note"] = " ".join(IS_PERMITTED.format(
-                    limit=rules[c]["vegetable_fat"]["max_percent"], country=c, citation=rules[c]["citation"]) for c in present)
+                    limit=f'{checks[c]["limit"]:g}', country=c, citation=checks[c]["rule"]) for c in present)
         findings.append(finding)
     return findings
 
