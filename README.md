@@ -4,7 +4,7 @@
 
 CrossLabel compares the labels of one packaged food across countries and shows where ingredients and nutrition differ under the same brand name. Each difference comes with proof: the exact label line, the country's food rule, and its source.
 
-> **Status:** Early development (internship project). The comparison of four Dairy Milk labels works. The backend and all three web pages work. Labels are not yet checked against real packs, and the UAE and Malaysia rules are not verified yet. See [Roadmap](#roadmap).
+> **Status:** Working on a laptop, not online yet (internship project). The comparison of four Dairy Milk labels, the label check and the Ask page work. The labels are not yet checked against real packs. The UAE rules and the Malaysia milk chocolate rule are still open. See [Roadmap](#roadmap).
 
 ---
 
@@ -53,10 +53,9 @@ Features:
 - Side-by-side ingredient and nutrition comparison
 - Evidence card for every finding (label line, rule, source, date)
 - **Paste a label**: check any milk chocolate, ice cream or biscuit label against one country's rules
-
 - **Ask**: type a question; AI answers only from the data in this app: products, comparisons, ingredients, rules and the app itself, with links (RAG)
 
-**Core principle:** no claim without a label line or a cited rule. Finding text comes only from fixed, neutral templates.
+**Core principle:** no claim without a label line or a cited rule. Finding text comes only from fixed, neutral templates. The Rego rules decide; the AI only explains.
 
 ## How it works
 
@@ -69,10 +68,12 @@ Label files ──► Validate ──► Parse ──► Normalize ──► Com
 
 1. **Parse**: split the ingredient list (including nested brackets and percentages) and keep the original text.
 2. **Normalize**: map every spelling to one standard name and class (for example, `E442`, `Emulsifier (442)` and `ammonium phosphatide` → one ingredient).
-3. **Classify**: apply the country's milk-chocolate rules.
+3. **Apply the rules**: ask the Rego policies which of the country's rules the label meets.
 4. **Show the proof**: build each finding with its label line, rule and source.
 
-The system is **data-driven**: labels, ingredient names and country rules live in data files, so adding a new label or country needs no code changes.
+Labels and ingredient names live in YAML files, and country rules live in Rego files. The rules can be changed without touching the Python code.
+
+The **Ask** page works separately: it searches the app's own data, the AI writes an answer from only what was found, and the code checks the source numbers and figures in that answer (RAG).
 
 ## Tech stack
 
@@ -87,8 +88,7 @@ The system is **data-driven**: labels, ingredient names and country rules live i
 | AI answers | Any OpenAI-style API, Google Gemini by default | Explains what the search found; never decides a rule |
 | Backend API | FastAPI | Sends the comparison to the front-end as JSON |
 | Front-end | HTML, CSS, JavaScript | Our own design, with full control |
-| Testing | pytest | Unit tests and golden tests on every verified label |
-| Optional | Neo4j | "Why" trail from a finding to its rule and source |
+| Testing | pytest | Checks the parser, comparison, rules, API and AI answer checks |
 
 ## Project structure
 
@@ -118,6 +118,8 @@ cross-label-/
 │   ├── common.js            # helpers for all pages
 │   └── style.css            # the design
 ├── tests/                   # pytest tests
+├── .env.example             # copy to .env for AI answers
+├── pytest.ini
 ├── requirements.txt
 └── README.md
 ```
@@ -210,19 +212,23 @@ Until a country's rule is verified, its findings stay neutral ("ingredient subst
 | 0. Setup | Repository, environment, project structure | ✅ Done |
 | 1. Data | Data schema, validator, first labels | 🟡 Data collected; packs not verified |
 | 2. Parse & normalise | Clean, standardised ingredient lists | ✅ Done for four labels |
-| 3. Compare & rules | Findings with evidence | 🟡 Built; UAE and Malaysia rules open |
+| 3. Compare & rules | Findings with evidence | 🟡 Built; UAE rules and Malaysia milk chocolate rule open |
 | 4. Integrate | Backend API and our own front-end | ✅ Done |
-| 5. Polish | Tests, documentation, demo | ⬜ To do |
+| 5. AI | Ask page with RAG and an AI model | ✅ Done |
+| 6. Polish | Tests, documentation, demo | 🟡 194 tests pass; documentation in progress |
+| 7. Deploy | Put the app online | ⬜ To do |
 
-**After the MVP:** more milk chocolates → more labels and countries → new food types (biscuits, ice creams) → an API for nutrition and shopping apps.
+**After the MVP:** more milk chocolates → country comparisons for biscuits and ice creams → more countries → an API for nutrition and shopping apps.
 
 ## Team
 
-| Member | Role |
-|---|---|
-| [M. Sudalai](https://github.com/msudalaivasu-droid) | Backend and data engineering |
-| [Mathan Kumar](https://github.com/mathan2206) | Frontend and application development |
-| [Anusha](https://github.com/aanushaanusha021-code) | Integration, testing and documentation |
+| Member | Role | Responsible for |
+|---|---|---|
+| [M. Sudalai](https://github.com/msudalaivasu-droid) | Team leader, technical | Backend, rule engine, AI, integration, GitHub |
+| [Mathan Kumar M](https://github.com/mathan2206) | Front-end design | Page design, screens, phone view, demo screens |
+| [Anusha](https://github.com/aanushaanusha021-code) | Database manager | Label data, ingredient dictionary, sources, data checks |
+
+Testing and documentation are shared by all three members.
 
 Internship project (ANUDIP).
 
