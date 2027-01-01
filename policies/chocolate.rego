@@ -26,16 +26,16 @@ rules := {
 		"statement_words": [["vegetable fat"], ["in addition to cocoa butter"]],
 	},
 	"UAE": {
-		"verified": false, "checked_on": "2026-12-30",
+		"verified": false, "checked_on": "2027-01-01",
 		"citation": "UAE.S GSO 567:2021, Cocoa and its products - chocolate",
 		"url": "https://gso.org.sa/store/standards/GSO:781054/GSO%20567:2021?lang=en",
-		"open_reason": "The standard is a paid document and its text has not been read yet.",
+		"open_reason": "The standard is a paid document. We read its 2024 amendment, which says nothing about vegetable fat. We asked the UAE standards office on 1 January 2027.",
 	},
 	"Malaysia": {
-		"verified": false, "checked_on": "2026-12-30",
+		"verified": false, "checked_on": "2027-01-01",
 		"citation": "Food Regulations 1985, regulations 279 (Chocolate) and 281 (Milk chocolate)",
 		"url": "https://faolex.fao.org/docs/pdf/mal27305.pdf",
-		"open_reason": "Regulation 279 has a 5 per cent limit for chocolate, but regulation 281 for milk chocolate does not mention vegetable fat, and changes were proposed in 2025.",
+		"open_reason": "Regulation 279 has a 5 per cent limit for chocolate, but regulation 281 for milk chocolate does not mention vegetable fat. We asked the Ministry of Health of Malaysia on 1 January 2027 if the limit also covers milk chocolate.",
 	},
 }
 

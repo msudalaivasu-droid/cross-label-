@@ -460,7 +460,7 @@ async function start() {
   } catch {
     demo = await loadDemo();
     ({ countries, products } = demo);
-    $("mode").textContent = "Preview: these are saved results from the CrossLabel backend, 31 December 2026. The labels come from shop websites and are not checked on real packs.";
+    $("mode").textContent = "Preview: these are saved results from the CrossLabel backend, 1 January 2027. The labels come from shop websites and are not checked on real packs.";
   }
   $("mode").hidden = !demo;
   everything = await compare(countries.map((c) => c.country));

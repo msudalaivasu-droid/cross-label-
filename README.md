@@ -194,8 +194,8 @@ Labels are collected from public sources in this order of preference: **pack pho
 |---|---|---|---|
 | India | bigbasket, Open Food Facts | FSSAI Regulation 2.7.4 | Verified |
 | United Kingdom | Sainsbury's, Asda | Cocoa and Chocolate Products (England) Regulations 2003 | Verified |
-| UAE | Spinneys, Lulu, Carrefour UAE, noon | UAE.S GSO 567:2021 | Open: paid document, not read yet |
-| Malaysia | Lotus's, Vodus | Food Regulations 1985, regulations 279 and 281 | Open: regulation 281 for milk chocolate does not mention vegetable fat |
+| UAE | Spinneys, Lulu, Carrefour UAE, noon | UAE.S GSO 567:2021 | Open: paid document; standards office asked on 1 January 2027 |
+| Malaysia | Lotus's, Vodus | Food Regulations 1985, regulations 279 and 281 | Open: regulation 281 for milk chocolate does not mention vegetable fat; Ministry of Health asked on 1 January 2027 |
 
 ### Rules by product
 
