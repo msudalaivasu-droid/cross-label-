@@ -112,6 +112,7 @@ cross-label-/
 │   ├── findings.py          # findings with proof, from fixed sentences
 │   ├── library.py           # everything the AI search may use, and the search
 │   ├── ask.py               # the AI answer, and the check of that answer
+│   ├── limit.py             # limits the AI questions, to protect the free quota
 │   └── api.py               # backend API for the front-end
 ├── web/                     # front-end
 │   ├── index.html           # sign-in, compare and check a label
@@ -123,6 +124,7 @@ cross-label-/
 ├── docs/                    # latest presentation and documents
 ├── .env.example             # copy to .env for AI answers
 ├── pytest.ini
+├── render.yaml              # settings for hosting on Render
 ├── requirements.txt
 └── README.md
 ```
@@ -174,6 +176,10 @@ If the first AI model is busy, the app tries a second one. The server window sho
 
 Never share the key or upload `.env`. Without a key, the AI search still shows the matching sources. Do not type personal data into the search box: on the free plan, Google may use the text to improve its products.
 
+### Put it online
+
+`render.yaml` holds the settings for [Render](https://render.com). Create a Blueprint from this repository and enter the AI key when Render asks for it. Never write the key in a file. One visitor can ask 5 AI questions a minute, and all visitors together 150 a day.
+
 ### Sign-in
 
 The sign-in screen is a design preview. There are no accounts yet: nothing typed there is checked, saved or sent. Every button on it opens the app.
@@ -222,7 +228,7 @@ Until a country's rule is verified, its findings stay neutral ("ingredient subst
 | 3. Compare & rules | Findings with evidence | 🟡 Built; UAE rules and Malaysia milk chocolate rule open |
 | 4. Integrate | Backend API and our own front-end | ✅ Done |
 | 5. AI | AI search with RAG and an AI model | ✅ Done |
-| 6. Polish | Tests, documentation, demo | 🟡 195 tests pass; documentation in progress |
+| 6. Polish | Tests, documentation, demo | 🟡 198 tests pass; documentation in progress |
 | 7. Deploy | Put the app online | ⬜ To do |
 
 **After the MVP:** more milk chocolates → country comparisons for biscuits and ice creams → more countries → an API for nutrition and shopping apps.

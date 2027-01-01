@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -13,6 +13,7 @@ from src.ask import AskError, ask_llm, load_settings, only_cited
 from src.compare import NUTRIENTS, ingredient_table, nutrition_table, read_ingredients
 from src.findings import ingredient_findings, nutrition_findings, rule_findings
 from src.library import Library
+from src.limit import AskLimit
 from src.loader import DataError, load_dictionary, load_labels
 from src.normalizer import Ingredient
 from src.parser import ParseError
@@ -29,6 +30,8 @@ LIBRARY, SETTINGS = Library(ENGINE.ask("data.crosslabel.all_rules", {}), LABELS,
 RULE_VERIFIED = ENGINE.ask("data.crosslabel.chocolate_rules", {})
 if set(LABELS) - set(RULE_VERIFIED):
     raise DataError(f"No rule for: {', '.join(sorted(set(LABELS) - set(RULE_VERIFIED)))}")
+
+LIMIT = AskLimit()
 
 app = FastAPI(title="CrossLabel API")
 
@@ -131,13 +134,18 @@ def check_pasted_label(label: LabelToCheck) -> dict:
 
 
 @app.post("/api/ask")
-def ask(question: Question) -> dict:
+def ask(question: Question, request: Request) -> dict:
     """Search our own data, then let the AI explain only what was found."""
     sources = LIBRARY.search(question.question)
     reply = {"status": "no_source", "answer": None, "message": "I have no verified source for this.", "sources": []}
     if not sources:
         return reply
     reply["sources"] = sources[:4]   # the best ones, for when there is no AI answer
+    if SETTINGS["key"]:
+        # A hosting service passes the visitor's own address in this header.
+        visitor = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (request.client.host if request.client else "")
+        if problem := LIMIT.problem(visitor):
+            return {**reply, "status": "sources_only", "message": f"{problem} These are the sources we found."}
     try:
         answer = ask_llm(question.question, sources, SETTINGS)
     except AskError as error:

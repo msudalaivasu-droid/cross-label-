@@ -1,0 +1,13 @@
+# Settings for Render (https://render.com). The AI key is not here: Render asks for it and keeps it secret.
+services:
+  - type: web
+    name: crosslabel
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn src.api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/countries
+    envVars:
+      - key: LLM_API_KEY
+        sync: false
