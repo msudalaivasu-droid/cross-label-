@@ -242,3 +242,18 @@ def test_every_rule_sentence_agrees_with_its_numbers():
 @pytest.mark.parametrize("data", [{}, {"question": "a"}, {"question": "a" * 301}])
 def test_bad_question_is_refused(client, data):
     assert client.post("/api/ask", json=data).status_code == 422
+
+
+@pytest.mark.parametrize("pasted", ["abc-123", " abc-123 ", "abc-123\n", '"abc-123"', "LLM_API_KEY=abc-123", 'LLM_API_KEY="abc-123"\r\n', "abc-123\u200b"])
+def test_a_badly_pasted_key_is_repaired(monkeypatch, tmp_path, pasted):
+    monkeypatch.setenv("LLM_API_KEY", pasted)
+    assert load_settings(tmp_path / ".env")["key"] == "abc-123"
+
+
+def test_the_key_is_never_in_the_log(caplog):
+    def fail(request):
+        raise httpx.LocalProtocolError("Illegal header value b'Bearer secret-key'")
+    settings = {"key": "secret-key", "url": "https://example.com", "models": ["a", "b"]}
+    with pytest.raises(AskError, match="did not answer"):
+        ask_llm("x", [{"number": 1, "title": "t", "text": "x", "source": "s"}], settings, httpx.MockTransport(fail), wait=0)
+    assert "LocalProtocolError" in caplog.text and "secret-key" not in caplog.text

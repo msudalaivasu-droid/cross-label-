@@ -39,6 +39,12 @@ class AskError(RuntimeError):
     """The AI answer cannot be shown. The message is safe to show to the user."""
 
 
+def clean_key(text: str) -> str:
+    """Repair a badly pasted key: spaces, line breaks, quotes, hidden characters, or the name in front of it."""
+    text = re.sub(r"[^!-~]", "", text)   # a key has only visible letters, digits and signs
+    return text.strip("\"'").removeprefix("LLM_API_KEY=").strip("\"'")
+
+
 def load_settings(path: Path = ENV_FILE) -> dict:
     """Read the API key from .env, which Git never uploads."""
     values = {}
@@ -50,7 +56,7 @@ def load_settings(path: Path = ENV_FILE) -> dict:
     get = lambda name, default="": os.environ.get(name) or values.get(name) or default
     url, model = get("LLM_BASE_URL", DEFAULT_URL).rstrip("/"), get("LLM_MODEL", DEFAULT_MODEL)
     spare = (BACKUP_MODEL if model == DEFAULT_MODEL else DEFAULT_MODEL) if url == DEFAULT_URL else model
-    return {"key": get("LLM_API_KEY"), "url": url, "models": [model, get("LLM_BACKUP_MODEL", spare)]}
+    return {"key": clean_key(get("LLM_API_KEY")), "url": url, "models": [model, get("LLM_BACKUP_MODEL", spare)]}
 
 
 def only_cited(answer: str, sources: list[dict]) -> tuple[str, list[dict]]:
@@ -117,6 +123,8 @@ def ask_llm(question: str, sources: list[dict], settings: dict, transport: httpx
                 if code in (400, 401, 403):   # trying again cannot fix a wrong key
                     break
             except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError, AttributeError) as error:
-                message = "The AI service did not answer in time. Try again in a minute."
-                LOG.warning("AI try %s, %s: %s %s", number + 1, model, type(error).__name__, error)
+                message = ("The AI service did not answer in time. Try again in a minute." if isinstance(error, httpx.TimeoutException)
+                           else "The AI service did not answer. Try again in a minute.")
+                # The text of some errors holds the key, and this line goes to a log.
+                LOG.warning("AI try %s, %s: %s %s", number + 1, model, type(error).__name__, str(error).replace(settings["key"], "***"))
     raise AskError(message if "below" in message else f"{message} These are the sources we found.")

@@ -228,7 +228,7 @@ Until a country's rule is verified, its findings stay neutral ("ingredient subst
 | 3. Compare & rules | Findings with evidence | 🟡 Built; UAE rules and Malaysia milk chocolate rule open |
 | 4. Integrate | Backend API and our own front-end | ✅ Done |
 | 5. AI | AI search with RAG and an AI model | ✅ Done |
-| 6. Polish | Tests, documentation, demo | 🟡 198 tests pass; documentation in progress |
+| 6. Polish | Tests, documentation, demo | 🟡 206 tests pass; documentation in progress |
 | 7. Deploy | Put the app online | ⬜ To do |
 
 **After the MVP:** more milk chocolates → country comparisons for biscuits and ice creams → more countries → an API for nutrition and shopping apps.
