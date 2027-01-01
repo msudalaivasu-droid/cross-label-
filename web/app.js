@@ -8,6 +8,7 @@ const colour = (country) => COLOURS[country] || "var(--ink)";
 let demo = null;          // the saved answers, only when there is no backend
 let countries = [];       // [{country, pack, verified, rule_verified}]
 let chosen = ["India", "United Kingdom"];
+let onlyDifferences = false;   // the switch above the tables
 let everything = null;    // the comparison of all countries: it also holds every full label
 
 // ---------- Small helpers ----------
@@ -80,7 +81,7 @@ async function checkLabel(label, country) {
 // ---------- Pages: login, home, check ----------
 
 function show() {
-  const page = ["login", "home", "check"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "login";
+  const page = ["login", "home", "check"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
   $("view-login").hidden = page !== "login";
   $("app").hidden = page === "login";
   $("view-home").hidden = page !== "home";
@@ -98,10 +99,16 @@ addEventListener("hashchange", show);
 $("login-form").addEventListener("submit", (event) => {
   event.preventDefault();
   $("login-password").value = "";
+  setSigned(true);
   go("home");
 });
 $("login-guest").addEventListener("click", () => go("home"));
-$("sign-out").addEventListener("click", () => go("login"));
+let signedIn = false;   // the app is open to everyone; signing in will matter when results can be saved
+function setSigned(value) {
+  signedIn = value;
+  $("sign").textContent = signedIn ? "Sign out" : "Sign in";
+}
+$("sign").addEventListener("click", () => signedIn ? setSigned(false) : go("login"));
 $("login-swap").addEventListener("click", () => {
   const joining = $("name-row").hidden;   // now showing "sign in", so change to "create an account"
   $("name-row").hidden = !joining;
@@ -174,7 +181,24 @@ const facts = (rows) => el("dl", { class: "facts" }, ...rows.filter((row) => row
   el("div", { class: huge && "huge" }, el("dt", { text: name }), el("dd", {}, value))));
 const headRow = (names) => el("thead", {}, el("tr", {}, ...names.map((name, i) =>
   el("th", { scope: "col", class: i ? undefined : "name", colour: COLOURS[name] }, COLOURS[name] ? el("i") : null, name))));
-const table = (names, rows) => el("div", { class: "scroll" }, el("table", {}, headRow(names), el("tbody", {}, ...rows)));
+
+// A table that says so when some columns are off the screen.
+function table(names, rows, filter) {
+  const scroll = el("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": names[0] + " table" }, el("table", {}, headRow(names), el("tbody", {}, ...rows)));
+  const box = el("div", { class: "scroll-box" + (filter ? " can-filter" : "") }, el("p", { class: "swipe", text: "Swipe the table to see every column →" }), scroll);
+  const look = () => {
+    const hidden = scroll.scrollWidth - scroll.clientWidth;
+    box.classList.toggle("wide", hidden > 4);
+    box.classList.toggle("more", hidden - scroll.scrollLeft > 4);
+  };
+  scroll.addEventListener("scroll", look, { passive: true });
+  new ResizeObserver(look).observe(scroll);
+  return box;
+}
+
+// Links to the parts of a long result. Each one is [text, id of its heading].
+const jumpLinks = (parts) => el("nav", { class: "jump", "aria-label": "Parts of this result" }, ...parts.map(([text, id]) =>
+  el("button", { type: "button", text, onclick: () => $(id).scrollIntoView({ block: "start" }) })));
 
 function sourceLinks(sources) {
   const line = el("span");
@@ -204,6 +228,7 @@ function oneLabel(country) {
   const fats = listed.filter((row) => row.Type === "Vegetable fat").map((row) => row.Ingredient.toLowerCase());
 
   return [
+    el("p", { class: "product", text: label.product }),
     el("h2", { text: country + ": what the label says" }),
     el("div", { class: "summary" },
       el("div", {},
@@ -238,64 +263,135 @@ function oneLabel(country) {
 
 // ---------- Result for two or more countries ----------
 
+// The most useful thing to know comes first. Wording alone is the least important.
+const ORDER = ["regulatory_non_compliance", "check_pack", "ingredient_substitution", "permitted_variation", "nutritional_difference", "wording_difference"];
+const byImportance = (findings) => [...findings].sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type) || (b.topic === "Vegetable fat") - (a.topic === "Vegetable fat"));
+const isDoubtful = (data, country, row) => data.doubtful.some((d) => d.country === country && d.nutrient === row.Nutrient);
+
+// The headline: the clearest finding, written from the data.
+function mainFinding(data) {
+  const names = data.countries;
+  const say = (list, one, many) => inWords(list) + " " + (list.length === 1 ? one : many);
+  const has = (country, test) => data.ingredients.some((row) => row[country] !== null && test(row));
+
+  // 1. Some labels name their vegetable fat and others do not.
+  const unnamed = names.filter((c) => has(c, (row) => row.Type === "Vegetable fat" && row.Ingredient.includes("source not named")));
+  const named = names.filter((c) => !unnamed.includes(c) && has(c, (row) => row.Type === "Vegetable fat"));
+  if (unnamed.length && named.length) return `${say(unnamed, "doesn’t", "don’t")} say which vegetable fat is used. ${say(named, "does", "do")}.`;
+
+  // 2. An ingredient that is on some labels only. Milk and cocoa are left out: their names differ, which may be wording.
+  const row = data.ingredients.find((r) => !["Dairy", "Cocoa"].includes(r.Type) && names.some((c) => r[c] === null)
+    && data.findings.some((f) => f.type === "ingredient_substitution" && (f.sentence.startsWith(r.Ingredient) || f.topic === r.Type)));
+  if (row) {
+    const on = names.filter((c) => row[c] !== null), off = names.filter((c) => row[c] === null);
+    return `${say(on, "lists", "list")} ${row.Ingredient.toLowerCase()}. ${say(off, "doesn’t", "don’t")}.`;
+  }
+
+  // 3. The largest nutrition gap that is not doubtful.
+  const gaps = data.findings.filter((f) => f.type === "nutritional_difference").map((f) => {
+    const line = data.nutrition.find((r) => r.Nutrient === f.topic);
+    const order = names.filter((c) => line[c] !== null && !isDoubtful(data, c, line)).sort((a, b) => line[a] - line[b]);
+    return order.length < 2 ? null : { name: nutrient(line, order[0]).name, low: order[0], high: order.at(-1), gap: 1 - line[order[0]] / line[order.at(-1)] };
+  }).filter((g) => g && g.gap > 0).sort((a, b) => b.gap - a.gap);
+  if (gaps.length) return `${gaps[0].name} is ${Math.round(gaps[0].gap * 100)}% lower in ${gaps[0].low} than in ${gaps[0].high}.`;
+  return data.findings.length ? `Only the wording differs between ${inWords(names)}.` : `No differences found between ${inWords(names)}.`;
+}
+
+// One line from the lowest to the highest value, with a dot for each country.
+function rangeLines(data) {
+  const names = data.countries;
+  const lines = data.findings.filter((f) => f.type === "nutritional_difference").map((f) => {
+    const row = data.nutrition.find((r) => r.Nutrient === f.topic);
+    const listed = names.filter((c) => row[c] !== null);
+    const low = Math.min(...listed.map((c) => row[c])), high = Math.max(...listed.map((c) => row[c]));
+    const { name, unit } = nutrient(row, names[0]);
+    const line = el("span", { class: "line", role: "img", "aria-label": listed.map((c) => `${c} ${row[c]} ${unit}`).join(", ") });
+    for (const c of listed) {
+      const dot = el("i", { colour: colour(c), class: isDoubtful(data, c, row) ? "unsure" : undefined, title: `${c}: ${row[c]} ${unit}` });
+      dot.style.left = (high === low ? 50 : 100 * (row[c] - low) / (high - low)) + "%";
+      line.append(dot);
+    }
+    return el("div", { class: "range" }, el("b", { text: name }), el("span", { text: low }), line, el("span", { text: high + " " + unit }));
+  });
+  if (!lines.length) return null;
+  const unsure = data.doubtful.some((d) => data.findings.some((f) => f.topic === d.nutrient));
+  return el("div", { class: "facts-box" }, el("strong", { text: "Where nutrition differs, per 100 g" }), el("div", { class: "ranges" }, ...lines),
+    el("div", { class: "key" }, ...names.map((c) => el("span", { text: c, colour: colour(c) }))),
+    el("p", { class: "gap", text: "Each line runs from the lowest to the highest label." + (unsure ? " A hollow dot is a doubtful value." : "") }));
+}
+
+// What to write under a nutrition value: how far it is below the highest label.
+function gapText(data, row, country) {
+  const sure = data.countries.filter((c) => row[c] !== null && !isDoubtful(data, c, row));
+  if (sure.length < 2 || !sure.includes(country)) return null;
+  const top = Math.max(...sure.map((c) => row[c]));
+  const gap = Math.round(100 * (1 - row[country] / top));
+  if (row[country] === top) return el("span", { class: "gap highest", text: "Highest" });
+  return el("span", { class: "gap", text: gap < 1 ? "Almost the same" : gap + "% lower" });
+}
+
+function differenceSwitch() {
+  const box = el("input", { type: "checkbox" });
+  box.checked = onlyDifferences;
+  box.addEventListener("change", () => {
+    onlyDifferences = box.checked;
+    $("result").classList.toggle("only-differences", onlyDifferences);
+    for (const other of $("result").querySelectorAll(".switch input")) other.checked = onlyDifferences;
+  });
+  return el("label", { class: "switch" }, box, "Only show differences");
+}
+
 function comparison(data) {
   const names = data.countries;
-  const count = (...types) => data.findings.filter((f) => types.includes(f.type)).length;
+  const count = (type) => data.findings.filter((f) => f.type === type).length;
   const wording = count("wording_difference"), food = count("nutritional_difference"), total = data.findings.length;
   const fat = data.findings.find((f) => f.topic === "Vegetable fat");
-
   // Labels that print sodium instead of salt: the backend works the salt out.
   const fromSodium = names.filter((c) => {
     const printed = everything.labels[c].nutrition_per_100g;
     return printed.salt_g === undefined && printed.sodium_mg !== undefined;
   });
 
-  // The range of each nutrient that differs, such as "15 to 19.6 g".
-  const ranges = data.findings.filter((f) => f.type === "nutritional_difference").map((f) => {
-    const row = data.nutrition.find((r) => r.Nutrient === f.topic);
-    const values = names.map((c) => row[c]).filter((v) => v !== null);
-    const { name, unit } = nutrient(row, names[0]);
-    return [name, `${Math.min(...values)} to ${Math.max(...values)} ${unit}`];
-  });
+  $("result").classList.toggle("only-differences", onlyDifferences);
 
   return [
-    el("h2", { text: total ? `${plural(total, "difference")} between ${inWords(names)}` : `No differences found between ${inWords(names)}` }),
-    el("div", { class: "summary" },
+    el("p", { class: "product", text: `${everything.labels[names[0]].product}: ${inWords(names)}` }),
+    el("h2", { text: mainFinding(data) }),
+    jumpLinks([["Summary", "part-summary"], ["Differences", "part-differences"], ["Ingredients", "part-ingredients"], ["Nutrition", "part-nutrition"], ["Rules", "part-rules"]]),
+    el("div", { class: "summary", id: "part-summary" },
       el("div", {},
-        el("p", { text: `Same product name, but the labels don’t match: ${plural(total - wording - food, "ingredient difference")}, ${wording} in wording and ${food} in nutrition.` }),
+        el("p", { text: `We found ${plural(total, "difference")}: ${total - wording - food} in ingredients, ${food} in nutrition and ${wording} in wording only.` }),
         fat ? el("p", { text: fat.sentence }) : null,
         wording ? el("p", { text: "Different wording alone does not show a different recipe." }) : null,
         el("p", { class: "note", text: data.review })),
-      ranges.length ? el("div", { class: "facts-box" }, el("strong", { text: "Where nutrition differs, per 100 g" }), facts(ranges)) : null),
+      rangeLines(data)),
 
-    el("h3", { text: "Every difference, with proof" }),
-    ...data.findings.map((f) => findingRow(f)),
+    el("h3", { id: "part-differences", text: "Every difference, with proof" }),
+    ...byImportance(data.findings).map(findingRow),
 
-    el("h3", { text: "Ingredients" }),
+    el("h3", { id: "part-ingredients", text: "Ingredients" }),
+    differenceSwitch(),
     table(["Ingredient", ...names], data.ingredients.map((row) => el("tr", { class: names.some((c) => row[c] === null) ? "differs" : undefined },
       el("th", { scope: "row", class: "name" }, row.Ingredient, el("small", { text: row.Type })),
-      ...names.map((c) => row[c] === null ? el("td", { class: "none", text: "Not listed" }) : el("td", { text: "Place " + row[c] }))))),
+      ...names.map((c) => row[c] === null ? el("td", { class: "none", text: "Not listed" }) : el("td", { text: "Place " + row[c] })))), true),
     el("p", { class: "note", text: "The place is the ingredient’s position on the label. Shaded rows are not on every label. “Not listed” can also mean that the label uses another word, such as milk solids and milk powder." }),
 
-    el("h3", { text: "Nutrition per 100 g" }),
+    el("h3", { id: "part-nutrition", text: "Nutrition per 100 g" }),
+    differenceSwitch(),
     table(["Nutrient", ...names], data.nutrition.filter((row) => names.some((c) => row[c] !== null)).map((row) => {
-      const top = Math.max(...names.map((c) => row[c] || 0));
       const differs = data.findings.some((f) => f.type === "nutritional_difference" && f.topic === row.Nutrient);
       return el("tr", { class: differs ? "differs" : undefined }, el("th", { scope: "row", class: "name", text: nutrient(row, names[0]).name }),
         ...names.map((c) => {
           const n = nutrient(row, c);
           if (n.value === null) return el("td", { class: "none", text: n.text });
-          const bar = el("b");
-          bar.style.width = (100 * n.value / top) + "%";
-          const doubt = data.doubtful.some((d) => d.country === c && d.nutrient === row.Nutrient);
-          return el("td", { colour: colour(c) }, n.text, doubt ? el("span", { class: "doubt", text: " doubtful" }) : null, el("span", { class: "meter" }, bar));
+          return el("td", {}, n.text, isDoubtful(data, c, row) ? el("span", { class: "gap doubt", text: "Doubtful" }) : gapText(data, row, c));
         }));
-    })),
-    el("p", { class: "note", text: "Shaded rows differ by about 10% or more. " + data.doubtful.map((d) => `${d.country}, ${d.nutrient}: ${d.reason}`).join(" ") }),
+    }), true),
+    el("p", { class: "note", text: "Shaded rows differ by about 10% or more. “Lower” means compared with the highest label in the row. " + data.doubtful.map((d) => `${d.country}, ${d.nutrient}: ${d.reason}`).join(" ") }),
 
     fromSodium.length ? el("p", { class: "note", text: `Salt for ${inWords(fromSodium)} is worked out from sodium (sodium × 2.5).` }) : null,
 
-    el("h3", { text: "Rule check" }),
+    el("h3", { id: "part-rules", text: "Rule check" }),
     ...data.rule_checks.map((c) => ruleRow(c, c.country + ": " + c.topic.toLowerCase())),
     el("p", { class: "note", text: data.disclaimer }),
   ].filter(Boolean);
@@ -475,6 +571,9 @@ async function start() {
 }
 start().catch((error) => { $("show-result").textContent = "Labels could not be loaded"; $("result").replaceChildren(el("p", { class: "note error", text: error.message })); });
 
-// Someone who opens a link to a page inside the app goes straight there. Everyone else sees the intro.
-if (["#home", "#check"].includes(location.hash)) { $("intro").hidden = true; show(); }
-else playIntro(show, () => matchMedia("(pointer: fine)").matches && $("login-email").focus({ preventScroll: true }));
+// The intro plays once a day. Open the page with #intro at the end to always see it, for example in a demo.
+const today = new Date().toDateString();
+let seen = null;
+try { seen = localStorage.getItem("crosslabel-intro"); localStorage.setItem("crosslabel-intro", today); } catch { /* storage is off */ }
+if (location.hash === "#intro" || (!location.hash && seen !== today)) playIntro(show, null);
+else { $("intro").hidden = true; show(); }

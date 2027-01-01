@@ -37,7 +37,7 @@
 <main id="view-login" class="view" hidden>
   <div class="login-art" aria-hidden="true"><svg><use href="#mark"/></svg></div>
   <section class="login-copy">
-    <p class="brand"><svg aria-hidden="true"><use href="#mark"/></svg>CrossLabel</p>
+    <a class="brand" href="#home"><svg aria-hidden="true"><use href="#mark"/></svg>CrossLabel</a>
     <h1>Same brand. Different country.</h1>
     <p>See what the label really says in India, the UK, the UAE and Malaysia, with proof for every difference.</p>
   </section>
@@ -61,7 +61,7 @@
       <a href="#home">Compare</a>
       <a href="#check">Check a label</a>
     </nav>
-    <button class="text light" id="sign-out" type="button">Sign out</button>
+    <button class="text light" id="sign" type="button">Sign in</button>
   </header>
 
   <!-- 3. Main page -->
@@ -79,7 +79,7 @@
           <button class="btn white" id="upload-button" type="button">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 15v5h16v-5"/></svg>Upload a label
           </button>
-          <p>Add a photo of a milk chocolate, ice cream or biscuit pack, then type its ingredients.</p>
+          <p>Add a photo of a milk chocolate, ice cream or biscuit pack, then type its ingredients. The app can’t read photos yet.</p>
         </div>
       </div>
       <div class="hero-shelf">
@@ -103,8 +103,9 @@
       <div class="photo">
         <button type="button" id="drop">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 15v5h16v-5"/></svg>
-          <strong>Upload a label photo</strong>
-          <span>Or drop it here. JPG, PNG, WebP or a .txt file.</span>
+          <strong>Add a label photo</strong>
+          <span>It sits beside the form while you type the ingredients.</span>
+          <span>JPG, PNG, WebP, or a .txt file with the text.</span>
         </button>
         <img id="photo" alt="Your label photo" hidden>
         <button type="button" class="btn white" id="photo-change" hidden>Choose another photo</button>
