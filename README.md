@@ -6,6 +6,8 @@ CrossLabel compares the labels of one packaged food across countries and shows w
 
 > **Status:** Working on a laptop, not online yet (internship project). The comparison of four Dairy Milk labels, the label check and the AI search work. The labels are not yet checked against real packs. The UAE rules and the Malaysia milk chocolate rule are still open. See [Roadmap](#roadmap).
 
+**Latest documents:** [Presentation](docs/CrossLabel_Presentation.pdf) · [Technical documentation](docs/CrossLabel_Technical.pdf) · [Workflow document](docs/CrossLabel_Workflow.pdf) · [all files](docs/README.md)
+
 ---
 
 ## Table of contents
@@ -118,6 +120,7 @@ cross-label-/
 │   ├── demo-data.js         # saved answers, used when the backend is off
 │   └── style.css            # the design
 ├── tests/                   # pytest tests
+├── docs/                    # latest presentation and documents
 ├── .env.example             # copy to .env for AI answers
 ├── pytest.ini
 ├── requirements.txt
