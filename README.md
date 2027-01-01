@@ -4,7 +4,9 @@
 
 CrossLabel compares the labels of one packaged food across countries and shows where ingredients and nutrition differ under the same brand name. Each difference comes with proof: the exact label line, the country's food rule, and its source.
 
-> **Status:** Working on a laptop, not online yet (internship project). The comparison of four Dairy Milk labels, the label check and the AI search work. The labels are not yet checked against real packs. The UAE rules and the Malaysia milk chocolate rule are still open. See [Roadmap](#roadmap).
+**Try the app:** https://crosslabel.onrender.com (the first start can take about one minute)
+
+> **Status:** Online (internship project). The comparison of four Dairy Milk labels, the label check and the AI search work. The labels are not yet checked against real packs. The UAE rules and the Malaysia milk chocolate rule are still open. See [Roadmap](#roadmap).
 
 **Latest documents:** [Presentation](docs/CrossLabel_Presentation.pdf) · [Technical documentation](docs/CrossLabel_Technical.pdf) · [Workflow document](docs/CrossLabel_Workflow.pdf) · [all files](docs/README.md)
 
@@ -229,7 +231,7 @@ Until a country's rule is verified, its findings stay neutral ("ingredient subst
 | 4. Integrate | Backend API and our own front-end | ✅ Done |
 | 5. AI | AI search with RAG and an AI model | ✅ Done |
 | 6. Polish | Tests, documentation, demo | 🟡 206 tests pass; documentation in progress |
-| 7. Deploy | Put the app online | ⬜ To do |
+| 7. Deploy | Put the app online | ✅ Done: [crosslabel.onrender.com](https://crosslabel.onrender.com) |
 
 **After the MVP:** more milk chocolates → country comparisons for biscuits and ice creams → more countries → an API for nutrition and shopping apps.
 
